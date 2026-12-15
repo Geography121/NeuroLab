@@ -1,0 +1,25 @@
+<section id="window-study" aria-labelledby="window-title" tabindex="-1">
+  <p class="window-kicker">观察窗实验　/　LIF 预计算演示</p>
+  <h2 id="window-title">20 毫秒内没有放电，就能断定电流太弱吗？</h2>
+  <p>从静息电位 −70 mV 开始，持续输入 <strong>0.400 nA</strong> 恒流。这里的电流固定，不跟随上方示波器切档。</p>
+  <fieldset>
+    <legend>先预测一下，继续观察到 1000 ms 会怎样？</legend>
+    <label><input type="radio" name="window-prediction" id="predict-wait" value="later">稍后会放电</label>
+    <label><input type="radio" name="window-prediction" value="none">仍然没有放电</label>
+    <label><input type="radio" name="window-prediction" value="unsure">暂时无法判断</label>
+  </fieldset>
+  <details id="window-reveal">
+    <summary>对照两个观察窗</summary>
+    <p>竖线代表一次放电。两图从同一时刻开始，横轴刻度不同。切换查看不会新增实验记录。</p>
+    <div class="window-pair">{% include 'core/window_values.html' %}</div>
+    <p><strong>短窗结束时，第一次放电还没发生。</strong>计数频率用放电次数除以窗口秒数。取 1 秒只能数到完整的 33 次。间隔估计则要用至少两次放电之间的时间，短窗缺少这个信息。</p>
+    <details class="window-model">
+      <summary>为什么要等 27.73 ms？</summary>
+      <p>在漏电积分发放模型中，恒流使膜电位逐渐接近一个极限。膜时间常数为 10 ms，意味着每过 10 ms，就走完剩余电压差的约 63%。</p>
+      <p>膜电阻 40 MΩ 乘以电流 0.400 nA，得到 16 mV。若没有复位，电位将趋近 −70 + 16 = −54 mV。到达 −55 mV 阈值时，还剩下原电压差的 1/16。</p>
+      <p>首次等待时间为 10 ms × ln(16) ≈ 27.73 ms。每次达到阈值后，模型立即复位至 −70 mV，并在 2 ms 的不应期内保持不变。再用一秒除以完整周期，就能核对理论稳态频率。</p>
+      <p>以上推导限于这组参数、静息起点与恒流输入。示波器上的复位线只表示模型状态改变，不能用来推断真实动作电位的尖峰波形。</p>
+    </details>
+  </details>
+</section>
+{% include 'core/lif_reading.html' %}

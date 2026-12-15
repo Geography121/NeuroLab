@@ -1,0 +1,29 @@
+#phenomena { margin:2rem auto; color:#102f46; scroll-margin-top:7rem; font-family:"Microsoft YaHei",sans-serif }
+#phenomena .ex-head { display:flex; align-items:center; justify-content:space-between; gap:.8rem; flex-wrap:wrap; margin-bottom:1rem }
+#phenomena h2,#phenomena h3 { font-family:DengXian,"Microsoft YaHei",sans-serif; margin:0; font-weight:700; line-height:1.35; color:#102f46; font-size:clamp(1.35rem,2vw,1.75rem) }
+#phenomena nav { display:flex; flex-wrap:wrap; gap:1rem }
+#phenomena nav a { color:#385763; padding:.55rem .1rem; border-bottom:3px solid transparent; text-decoration:none }
+#phenomena nav [aria-current=true] { border-color:#08665d; color:#08665d; font-weight:bold }
+#phenomena :focus-visible { outline:3px solid #1478ae; outline-offset:3px }
+.ex-pane:not([hidden]) { display:grid; grid-template-columns: minmax(0,1.55fr) minmax(0,1fr); background:white; border-radius:16px; overflow:hidden }
+.ex-plot { background:#102f46; display:grid; align-content:center; color:white; min-width:0 }
+.ex-plot svg { display:block; width:100%; height:auto }
+.ex-copy { padding:clamp(1rem,2.3vw,2rem); line-height:1.65; min-width:0; overflow-wrap:anywhere; font-variant-numeric:tabular-nums }
+.ex-copy label { display:block; margin-top:1rem; font-weight:600 }
+.ex-copy output { float:right; color:#08665d }
+.ex-copy > output { float:none; display:block; font-weight:600 }
+.ex-copy input[type=range] { display:block; width:100%; margin:.3rem 0; accent-color:#08665d; cursor:pointer; min-height:24px }
+.ex-copy p { margin:.8rem 0; color:#365465; line-height:1.65 }
+.ex-copy summary { color:#08665d; cursor:pointer; font-weight:600 }
+.ex-copy button { border:1px solid #08665d; color:#075952; background:#e4f4ef; padding:.55rem .85rem; border-radius:.5rem; font:inherit; cursor:pointer }
+.ex-copy button:hover { background:#08665d; color:white }
+.ex-copy button:disabled { opacity:.55; cursor:default }
+#explore-reward .ex-copy > div { display:flex; gap:.4rem; flex-wrap:wrap }
+#explore-reward button { padding:.5rem .6rem }
+#explore-reward [data-give] { background:#08665d; color:white }
+#explore-reward output { margin:.75rem 0; min-height:3.3em }
+@media(max-width:600px){
+  #phenomena nav { display:grid; grid-template-columns:repeat(3,1fr); width:100%; text-align:center; gap:.1rem }
+  #phenomena { scroll-margin-top:8.5rem }
+}
+@media(max-width:840px){.ex-pane:not([hidden]){grid-template-columns:100%} #phenomena nav {gap:.65rem;font-size:.93rem} }

@@ -1,0 +1,12 @@
+#journal { border-top:1px solid var(--line); margin-top:1.5rem; padding-top:1rem; }
+#journal h2 { margin-bottom:.5rem; }
+#journal details { margin:1rem 0; }
+#journal summary, #focus-form button { cursor:pointer; }
+#focus-form button { font:inherit; color:var(--accent); background:transparent; padding:.45rem .75rem; border:1px solid var(--line); border-radius:.5rem; }
+#journal-form input, #journal-form textarea { display:block; width:100%; font:inherit; padding:.7rem; border:1px solid #78889f; border-radius:.45rem; }
+#journal-form .question-action { margin:0; }
+.resume-research { border-left:4px solid var(--accent); margin-bottom:1.6rem; overflow-wrap:anywhere; }
+.resume-research h2 { margin:.3rem 0; }
+.thought-record { border-top:1px solid var(--line); padding-top:.9rem; margin-top:.9rem; }
+.thought-record time, .resume-research time { font-size:.9rem; color:var(--muted); }
+.thought-record p, .resume-research p { white-space:pre-wrap; margin:.4rem 0; }

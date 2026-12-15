@@ -1,0 +1,16 @@
+{% if link_warning %}<p role="alert">{{ link_warning }}</p>{% endif %}
+{% if link_ticket %}
+  <form id="link-form" method="post" action="{% url 'links:save' %}" class="search-form" aria-label="实验归属">
+    {% csrf_token %}
+    <input type="hidden" name="ticket" value="{{ link_ticket }}">
+    <label for="link-question">{% if link_exists %}当前归属{% else %}待确认归属{% endif %}</label>
+    <select id="link-question" name="question" style="min-width:0;max-width:100%">
+      <option value="">自由探索 · 独立记录</option>
+      {% for topic in link_questions %}
+        <option value="{{ topic.pk }}"{% if topic.pk == link_selected %} selected{% endif %}>{{ topic.title }} · {{ topic.pk|stringformat:"s"|slice:":8" }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit">{% if link_exists %}更正归属{% else %}确认归属{% endif %}</button>
+  </form>
+  <p class="hint">只更新引用，不重跑实验或改动原件。</p>
+{% endif %}

@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+
+{% block title %}{{ run_id }}｜实验记录｜NeuroLab{% endblock %}
+
+{% block content %}
+<nav class="experiment-nav" aria-label="实验导航">
+  <a href="{% url 'scope' %}">单神经元演示</a>
+  <a href="{% url 'lab_index' %}">← 返回实验记录</a>
+</nav>
+<section class="panel experiment-intro">
+  <h1>{% if trial %}隔离试运行 · {% endif %}单神经元模拟结果</h1>
+  <p class="hint">运行编号 <code>{{ run_id }}</code></p>
+  {% if detail.trace_exists %}
+  <p><a href="{% url 'home' %}?trace={% if trial %}trial{% else %}archive{% endif %}:{{ run_id }}#bench">在工作台查看膜电位曲线 →</a></p>
+  {% endif %}
+  {% if detail %}<p><a id="compare-from-run" href="{% url 'lab_index' %}?first={% if not trial %}archive:{% endif %}{{ run_id }}#compare-runs">以这次运行为 A，选择另一条对比 →</a></p>{% endif %}
+  {% if trial and research_enabled %}{% include "research/link_form.html" %}{% endif %}
+  {% if research_enabled and not trial and not error %}{% include 'research/ask.html' %}{% endif %}
+
+  {% if error %}
+  <div class="notice notice-error">
+    <p>{{ error }}</p>
+  </div>
+  <p class="hint">
+    记录文件位于 <code>{{ runs_root }}\{{ run_id }}\run.json</code>。
+    请保留原目录。可以在 NeuroLab 文件夹中打开 PowerShell 复核记录。
+  </p>
+  <div class="code-block">.\.venv-lab\Scripts\python.exe -m lab.experiments.lif_run verify "{{ runs_root }}\{{ run_id }}"</div>
+  {% else %}
+
+  <p class="lead">
+    这是保存时的 LIF 模型输出。查看本页不会重新运行实验或改写记录。
+  </p>
+
+  <div class="metric-grid">
+    <div class="metric">
+      <p class="metric-label">放电次数</p>
+      <p class="metric-value">{{ detail.summary.spike_count }}</p>
+    </div>
+    <div class="metric">
+      <p class="metric-label">放电频率估计</p>
+      <p class="metric-value">{{ detail.summary.mean_rate_display }}</p>
+    </div>
+    <div class="metric">
+      <p class="metric-label">输入电流</p>
+      <p class="metric-value">{{ detail.summary.current_na }}<small> nA</small></p>
+    </div>
+    <div class="metric">
+      <p class="metric-label">模拟时长</p>
+      <p class="metric-value">{{ detail.summary.duration_ms }}<small> ms</small></p>
+    </div>
+  </div>
+
+  <p class="hint">这里用相邻放电间隔的平均值取倒数来估计频率。少于两次放电时没有完整间隔，原始记录中的占位零不能当作频率估计。</p>
+  {% if detail.figure_exists %}
+  <figure class="run-figure">
+    <a href="{% url file_route run_id 'membrane_potential.png' %}" target="_blank" rel="noopener noreferrer">
+      <img src="{% url file_route run_id 'membrane_potential.png' %}"
+           alt="运行 {{ run_id }} 的膜电位曲线"
+           width="{{ detail.artifacts.figure.width_px|default:1080 }}"
+           height="{{ detail.artifacts.figure.height_px|default:630 }}">
+    </a>
+    <figcaption>
+      点击图片查看原图。放电标记表示模型达到阈值的时刻，曲线的突然回落表示电压重置。
+    </figcaption>
+  </figure>
+  {% else %}
+  <div class="notice notice-warning">
+    <p>这条记录缺少 <code>membrane_potential.png</code>；数值仍可查看，但图片无法显示。</p>
+  </div>
+  {% endif %}
+  {% endif %}
+</section>
+
+{% if detail %}
+<section class="panel">
+  <h2>运行信息</h2>
+  <table class="meta-table">
+    <tbody>
+      <tr><th>run-id</th><td><code>{{ detail.summary.run_id }}</code></td></tr>
+      <tr>
+        <th>创建时间</th>
+        <td>
+          {% if detail.summary.created_at %}
+          {{ detail.summary.created_at|date:"Y-m-d H:i:s" }}（本地时间）
+          {% else %}未知{% endif %}
+        </td>
+      </tr>
+      <tr>
+        <th>输入</th>
+        <td>
+          恒定电流 {{ detail.simulation.input.current_na }} nA
+          （随机过程：<code>{{ detail.simulation.input.random_process|default:"none" }}</code>，
+          随机数种子：{{ detail.simulation.input.seed|default:"不适用" }}）
+        </td>
+      </tr>
+      <tr>
+        <th>时间步长</th>
+        <td>{{ detail.simulation.dt_ms|floatformat:4 }} ms · {{ detail.simulation.n_steps }} 步 · {{ detail.simulation.n_samples }} 个采样点</td>
+      </tr>
+      <tr>
+        <th>模型</th>
+        <td>
+          <code>{{ detail.model.id }}</code>（{{ detail.model.name }}）·
+          实现 <code>{{ detail.model.implementation }}</code>
+        </td>
+      </tr>
+      <tr>
+        <th>模型源码</th>
+        <td>
+          <code>{{ detail.model.source_path }}</code>
+          <div class="hash">sha256 {{ detail.model.source_sha256 }}</div>
+        </td>
+      </tr>
+      <tr><th>schema</th><td><code>{{ detail.schema_version }}</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="panel">
+  <h2>模型参数</h2>
+  <table class="meta-table">
+    <thead>
+      <tr><th>参数</th><th>值</th><th>字段</th></tr>
+    </thead>
+    <tbody>
+      {% for row in detail.parameter_rows %}
+      <tr>
+        <td>{{ row.label }}</td>
+        <td>{{ row.value }} {{ row.unit }}</td>
+        <td><code>{{ row.key }}</code></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="panel">
+  <h2>分析结果</h2>
+  <table class="meta-table">
+    <thead>
+      <tr><th>指标</th><th>值</th><th>字段</th></tr>
+    </thead>
+    <tbody>
+      {% for row in detail.analysis_rows %}
+      <tr>
+        <td>{{ row.label }}</td>
+        <td>{{ row.value }} {{ row.unit }}</td>
+        <td><code>{{ row.key }}</code></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="hint">
+    完整的放电时刻与相邻放电间隔（ISI）保存在 <code>trace.json</code> 中。
+  </p>
+</section>
+
+<section class="panel">
+  <h2>复现性与产物</h2>
+  <table class="meta-table">
+    <tbody>
+      <tr>
+        <th>确定性</th>
+        <td>{% if detail.reproducibility.deterministic %}是（同一实现重复运行结果一致）{% else %}否{% endif %}</td>
+      </tr>
+      <tr>
+        <th>spec sha256</th>
+        <td class="hash">{{ detail.reproducibility.spec_sha256|default:"未记录" }}</td>
+      </tr>
+      <tr>
+        <th>result sha256</th>
+        <td class="hash">{{ detail.reproducibility.result_sha256|default:"未记录" }}</td>
+      </tr>
+      <tr>
+        <th>trace.json</th>
+        <td>
+          {% if detail.trace_exists %}
+          <a href="{% url file_route run_id 'trace.json' %}">下载</a>
+          · {{ detail.trace_size_kb }} KB
+          <div class="hash">sha256 {{ detail.trace_sha256 }}</div>
+          {% else %}
+          <span class="muted">文件缺失</span>
+          {% endif %}
+        </td>
+      </tr>
+      <tr>
+        <th>membrane_potential.png</th>
+        <td>
+          {% if detail.figure_exists %}
+          <a href="{% url file_route run_id 'membrane_potential.png' %}" target="_blank" rel="noopener noreferrer">打开图片</a>
+          · {{ detail.figure_size_kb }} KB
+          <div class="hash">sha256 {{ detail.figure_sha256 }}</div>
+          {% else %}
+          <span class="muted">文件缺失</span>
+          {% endif %}
+        </td>
+      </tr>
+      <tr>
+        <th>run.json</th>
+        <td><a href="{% url file_route run_id 'run.json' %}" target="_blank" rel="noopener noreferrer">查看原始记录</a></td>
+      </tr>
+    </tbody>
+  </table>
+  {% if detail.reproducibility.verify_command %}
+  <p class="hint">命令行复核（在仓库根目录运行）：</p>
+  <div class="code-block">{{ detail.reproducibility.verify_command }}</div>
+  {% endif %}
+</section>
+
+{% if detail.environment %}
+<section class="panel">
+  <h2>保存环境</h2>
+  <table class="meta-table">
+    <tbody>
+      {% for key, value in detail.environment.items %}
+      <tr><th>{{ key }}</th><td><code>{{ value }}</code></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}课程｜NeuroLab{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'core/courses.css' %}">{% endblock %}
+{% block content %}
+{% url 'scope' as scope %}
+<div class="courses">
+  <h1>课程</h1>
+  {% include "core/compass.html" with reader=True %}
+  <h2>进阶选读 · 数学与建模</h2>
+  <section id="course-path">
+    <strong>站内导读 · 漏电积分发放模型（LIF）</strong>
+    <h2>电流已经接通，神经元为什么还要等一会儿才放电？</h2>
+    <nav aria-label="站内学习路径">
+      <a href="{{ scope }}#lif-derivative">01　导数与斜率</a>
+      <a href="{{ scope }}#lif-tau">02　膜时间常数</a>
+      <a href="{{ scope }}#lif-entry">03　读懂 LIF 模型</a>
+      <a href="{{ scope }}#window-study">04　观察窗实验 →</a>
+    </nav>
+    <p>补充学习　<a href="{{ scope }}#lif-course">高等数学（上）课程导读</a>　<a href="{{ scope }}#lif-paper">树突作用与原始论文解读</a></p>
+  </section>
+  <h2 id="catalog">我的课程 · {{ courses|length }} 门</h2>
+  {% if courses %}<p>学习中的课程排在前面。进度按本地已收录章节计算，↗ 在新标签页打开外站。</p>{% endif %}
+  {% for course in courses %}
+  <article class="course-card" id="course-{{ course.pk }}">
+    <header>
+      <h3><a href="{{ course.url }}" target="_blank" rel="noopener noreferrer">{{ course.title }} ↗</a></h3>
+      <span class="status-tag status-{{ course.status }}">{{ course.get_status_display }}</span>
+    </header>
+    {% if research_enabled %}<a href="{% url 'research:ask' %}?kind=course&amp;course={{ course.pk }}&amp;course_origin={{ course.origin }}">从这门课程提问 →</a>{% endif %}
+    {% if course.topic %}<p>{{ course.topic.name }}</p>{% endif %}
+    {% if course.lessons %}
+    <progress aria-label="已完成章节" value="{{ course.completed }}" max="{{ course.lessons|length }}"></progress>
+    <details{% if course.expanded %} open{% endif %}>
+      <summary>章节进度 · 已完成 {{ course.completed }}/{{ course.lessons|length }} 章</summary>
+      {% for lesson in course.lessons %}
+      <div class="course-lesson" id="lesson-{{ lesson.pk }}">
+        <div>
+          <a href="{{ lesson.url }}" target="_blank" rel="noopener noreferrer">{{ lesson.title }} ↗</a>
+          {% if research_enabled %}<br><a href="{% url 'research:ask' %}?kind=course&amp;course={{ course.pk }}&amp;course_origin={{ course.origin }}&amp;lesson={{ lesson.pk }}&amp;lesson_origin={{ lesson.origin }}">从本章提问 →</a>{% endif %}
+        </div>
+        <span class="status-tag status-{{ lesson.status }}">{{ lesson.get_status_display }}</span>
+      </div>
+      {% endfor %}
+    </details>
+    {% else %}<p>尚未收录章节</p>{% endif %}
+  </article>
+  {% empty %}<p>尚未收录课程。可以先从上方的站内导读开始学习。</p>{% endfor %}
+</div>
+{% endblock %}

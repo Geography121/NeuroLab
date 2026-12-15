@@ -1,0 +1,57 @@
+<section class="lif-reading" aria-labelledby="lif-heading">
+  <h2 id="lif-heading">从三个角度读懂同一个模型</h2>
+  <nav class="lif-index" aria-label="漏电积分发放模型索引">
+    <a href="#lif-entry"><span>概念 · 膜时间常数</span>电压变化有多快？</a>
+    <a href="#lif-entry"><span>结构 · 神经元细胞膜</span>电流为什么会漏掉？</a>
+    <a href="#lif-entry"><span>现象 · 首次放电延迟</span>为什么需要等待？</a>
+  </nav>
+  <article id="lif-entry" tabindex="-1">
+    <p class="lif-label">模型条目　/　计算神经科学</p>
+    <h3>漏电积分发放模型（LIF）</h3>
+    {% if research_enabled %}<a id="ask-model" href="{% url 'research:ask' %}?kind=reading&amp;section=lif-entry">从模型条目提问 →</a>{% endif %}
+    <p>把整片细胞膜简化为一个能储存电荷的电容和一条漏电通路。输入电流使电容充电。膜电位高于静息值时，漏电流会抵消部分输入，所以电压越升越慢。能否放电，还取决于它能否在观察结束前达到阈值。</p>
+    <p class="lif-equation" aria-label="膜时间常数乘以膜电位对时间的导数，等于静息电位减去膜电位，再加膜电阻乘以输入电流。">
+      τ<sub>m</sub> dV/dt = (E<sub>L</sub> − V) + R<sub>m</sub> I
+    </p>
+    <p>在阈值以下且不处于不应期时使用此式。V 为膜电位，E<sub>L</sub> 为静息电位，均以 mV 计。t 为时间，τ<sub>m</sub> 为膜时间常数，均以 ms 计。膜电阻 R<sub>m</sub> 用 MΩ，输入电流 I 用 nA，等式两边的单位都是 mV。</p>
+    <nav class="lif-links" aria-label="公式与证据">
+      <a href="#lif-derivative">先修 · 导数</a>
+      <a href="#lif-tau">先修 · 时间常数</a>
+      <a id="lif-to-paper" href="#lif-paper">原始研究 · 树突的作用 ↓</a>
+    </nav>
+    <p><strong>基础知识 · 模型定义</strong>　方程与阈值规则见
+      <a href="https://neuronaldynamics.epfl.ch/online/Ch1.S3.html" target="_blank" rel="noopener noreferrer" lang="en">Neuronal Dynamics §1.3 ↗</a>。
+      单个膜电位无法区分电流在树突或胞体的输入位置。</p>
+    <p><strong>模拟 · 已核对解析解</strong>　<a href="#window-study">观察窗实验</a>取 0.400 nA 恒流和静息起点，使用本地 LIF 模型，采样步长 0.1 ms。竖线是放电时刻的教学示意。预测选项仅代表个人猜想，不能作为实测证据。</p>
+  </article>
+  <div class="lif-prep">
+    <section id="lif-derivative" tabindex="-1">
+      <h3>导数 · 此刻的斜率</h3>
+      {% if research_enabled %}<a href="{% url 'research:ask' %}?kind=reading&amp;section=lif-derivative">从导数提问 →</a>{% endif %}
+      <p>取两点的电压差除以时间差，得到平均变化率。让两点无限接近，在平滑处得到 dV/dt，单位 mV/ms。起点斜率为 16 mV ÷ 10 ms = 1.6 mV/ms。复位的跳变处不能这样求导。</p>
+    </section>
+    <section id="lif-tau" tabindex="-1">
+      <h3>时间常数 · 剩余差距</h3>
+      {% if research_enabled %}<a href="{% url 'research:ask' %}?kind=reading&amp;section=lif-tau">从时间常数提问 →</a>{% endif %}
+      <p>在没有触发复位的恒流充电段，每过一个 τ<sub>m</sub>，与极限电位的差距缩小至原来的 1/e，约 37%。这里经过 10 ms，最初的 16 mV 差距还剩约 5.89 mV。</p>
+    </section>
+  </div>
+  <p id="lif-course" tabindex="-1"><strong>中文课程 · 天津大学教学团队</strong>　
+    <a href="https://www.icourse163.org/course/TJU-1002833007?tid=1461637448" target="_blank" rel="noopener noreferrer">高等数学（上）↗</a>。
+    以中学初等数学为起点，建议先看“导数的概念”，对照示波器曲线找斜率，再学常微分方程。已核对中文课程介绍和大纲，当前开课、登录及费用以平台为准，未验证视频播放。</p>
+  <article id="lif-paper" tabindex="-1">
+    <p class="lif-label">原始研究　/　同行评议　/　2014</p>
+    <h3>输入位置会影响放电预测吗？</h3>
+    {% if research_enabled %}<a id="ask-reading" href="{% url 'research:ask' %}?kind=reading&amp;section=lif-paper">从论文解读提问 →</a>{% endif %}
+    <p><strong>实测方法</strong>　Naud、Bathellier 和 Gerstner 在大鼠躯体感觉皮层第五层锥体细胞上做双膜片钳记录，分别向胞体和顶树突注入电流。他们用前 36 秒数据拟合模型，另留 36 秒检验预测。</p>
+    <p><strong>特定研究发现</strong>　论文图 2G 比较了实验与双区室模型的放电间隔分布，两者较吻合。但分布相似并不保证每次放电都预测正确。该模型包含主动树突，不能用这项研究验证本页单区室模型的 27.73 ms 数值。</p>
+    <p lang="en"><cite>Spike-timing prediction in cortical neurons with active dendrites</cite>.
+      Frontiers in Computational Neuroscience 8, 90. DOI 10.3389/fncom.2014.00090.</p>
+    <nav class="lif-links" aria-label="论文与返回">
+      <a id="lif-original" href="https://www.frontiersin.org/journals/computational-neuroscience/articles/10.3389/fncom.2014.00090/full" target="_blank" rel="noopener noreferrer">阅读期刊原文 ↗</a>
+      <a id="lif-back" href="#lif-entry">返回模型条目 ↑</a>
+      <a href="#window-study">返回观察窗 ↑</a>
+    </nav>
+  </article>
+  <p class="lif-label">条目、论文与课程复核于 <time datetime="2026-12-13">2026 年 12 月 13 日</time>。↗ 需联网，在新标签页打开，关闭后可继续阅读本页。</p>
+</section>

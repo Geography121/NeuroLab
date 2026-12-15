@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}单神经元演示｜NeuroLab{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'core/window-study.css' %}">
+<script defer src="{% static 'core/first-signal/records.js' %}"></script>
+<script defer src="{% static 'core/workbench.js' %}"></script>
+{% endblock %}
+{% block content %}
+<nav class="experiment-nav" aria-label="实验">
+  <a href="{% url 'scope' %}" aria-current="page">单神经元演示</a>
+  <a href="{% url 'lab_index' %}">实验记录</a>
+  {% url 'lif_grid' as grid_url %}{% if grid_url %}<a href="{{ grid_url }}">电流与时长</a>{% endif %}
+  <a class="window-jump" href="#window-study">专题 · 20 毫秒够吗？ ↓</a>
+</nav>
+<p>曲线表示细胞膜内外的电压差，橙点表示模型放电。<a href="{% url 'home' %}#voltage">认识膜电位</a>　<a href="{% url 'home' %}#signal~synapse">放电后怎样传给下一个细胞？</a>　<a href="{% url 'lif_grid' %}?pa=400&amp;ms=30&amp;ref=400-20">只改观察时长做对照 →</a></p>
+<section class="scope" aria-labelledby="instrument">
+  <div class="console">
+    <div class="overline"><span></span> LIF 模型　/　预计算演示</div>
+    <h1 id="instrument">单神经元示波器</h1>
+    <p>四档电流对应四条模拟曲线，均非实测。切换不会保存新记录。</p>
+    <fieldset id="currents" disabled>
+      <legend>输入电流 · 纳安</legend>
+      <div class="switches">
+        <button value="370" aria-pressed="false">0.370</button>
+        <button value="375" aria-pressed="false">0.375</button>
+        <button value="380" aria-pressed="false">0.380</button>
+        <button value="400" aria-pressed="true">0.400</button>
+      </div>
+    </fieldset>
+    <label class="compare-switch"><input id="compare" type="checkbox" disabled> 叠加另一档电流的曲线</label>
+    <div id="comparison" hidden>
+      <label>虚线对照 · 纳安
+        <select id="reference">
+          <option value="370">0.370</option><option value="375">0.375</option>
+          <option value="380" selected>0.380</option><option value="400">0.400</option>
+        </select>
+      </label>
+      <output id="compare-result" aria-live="polite"></output>
+    </div>
+    <p id="interpret" aria-live="polite"></p>
+    <a class="lesson" href="{% static 'core/first-signal/index.html' %}">这张图怎么看？　→</a>
+  </div>
+  <div class="screen">
+    <div class="reading"><span>膜电位 · 毫伏</span><span id="events" aria-live="polite"></span></div>
+    <svg viewBox="0 0 560 245" id="trace" role="img" aria-label="膜电位随时间的变化，橙点表示放电，竖线表示重置">
+      <defs><pattern id="grid" width="50" height="30" x="42" y="26" patternUnits="userSpaceOnUse"><path d="M50 0H0V30" fill="none" stroke="#ffffff30"/></pattern></defs>
+      <rect x="42" y="26" width="500" height="180" fill="url(#grid)"/>
+      <path d="M42 26H542" stroke="#ffbc78" stroke-dasharray="4 6"/>
+      <path d="M42 206H542" stroke="#69918f"/>
+      <g fill="#c0d6d8" font-size="15">
+        <text y="31">−55</text><text y="91">−60</text><text y="151">−65</text><text y="211">−70</text>
+        <text x="42" y="239">0</text><text x="142" y="239">20</text><text x="242" y="239">40</text>
+        <text x="342" y="239">60</text><text x="442" y="239">80</text><text x="542" y="239" text-anchor="end">100 ms</text>
+        <text x="42" y="16" fill="#ffbc78">放电门槛</text>
+      </g>
+      <path id="reference-wave" stroke="#e1c2fe" fill="none" stroke-width="2" stroke-dasharray="7 4"/>
+      <path id="wave" stroke="#76f6d2" fill="none" stroke-width="2.7" stroke-linejoin="round"/>
+      <g id="markers" fill="#ffbc78"></g>
+      <g id="probe" visibility="hidden"><path d="M0 26V206" stroke="white" stroke-dasharray="3 4"/><circle r="5" fill="white" stroke="#125957" stroke-width="2"/></g>
+    </svg>
+    <input type="range" min="0" max="1000" value="200" id="clock" aria-label="取样时刻" aria-describedby="probe-tip" disabled>
+    <div class="reading"><output for="clock" id="sample">正在读取本地记录…</output><button id="reset" disabled>复位</button></div>
+    <p id="probe-tip">橙点标出实线的放电。拖动图表或滑块，读取白点处的膜电位。</p>
+  </div>
+  <details><summary>读图说明与数据来源</summary>
+    <p>把电流从 0.400 调到 0.380 纳安。第一次放电从约 27.73 毫秒推迟到 43.31 毫秒。如果只看前 30 毫秒，就会错过后者。</p>
+    <p>虚线是放电门槛。模型达到门槛后立即重置电压，所以曲线竖直落下。模型省略了真实动作电位的尖峰波形。白点只显示采样值，放电时刻单独计算，以图上方的时间为准。</p>
+    <p>数据来自 NeuroLab 的漏电积分发放模型，预先模拟 100 毫秒，每 0.1 毫秒采样。静息和重置电位 −70 毫伏，门槛 −55 毫伏，膜电阻 40 兆欧，时间常数 10 毫秒，不应期 2 毫秒。四档电流的放电时刻已用解析公式核对。切换记录不会生成新实验。</p>
+  </details>
+</section>
+{% if research_enabled %}{% include 'research/ask.html' %}{% endif %}
+{% include 'core/window_study.html' %}
+<nav class="related-reading" aria-label="查找相关资料">
+  <strong>从模型到资料</strong>
+  <a href="{% url 'notes_list' %}?q=动作电位">查笔记 · 动作电位 →</a>
+  <a href="{% url 'papers_list' %}?q=spiking">查文献 · spiking →</a>
+  <a href="{% url 'lab_index' %}#run-help">如何自行运行并保存？</a>
+</nav>
+
+{% endblock %}

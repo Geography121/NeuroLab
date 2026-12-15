@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% load static grid_evidence %}
+{% block title %}研究问题｜NeuroLab{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'core/research.css' %}">
+<link rel="stylesheet" href="{% static 'core/journal.css' %}">
+<link rel="stylesheet" href="{% static 'core/research-desk.css' %}">
+<script defer src="{% static 'core/history-filter.js' %}"></script>
+{% endblock %}
+{% block content %}
+{% if source.reference %}{% match_grid_runs source linked_experiments as matches %}{% endif %}
+<div class="question-layout">
+  <details class="panel tree-drawer" open>
+    <summary>研究问题</summary>
+    {% url 'research:calendar' as calendar_url %}
+    {% if calendar_url %}<a id="open-calendar" href="{{ calendar_url }}">按日期回看 · 研究日历 →</a>{% endif %}
+  <nav aria-label="问题树" class="question-tree">
+    <a href="{% url 'research:ask' %}">＋ 独立问题</a>
+    <a href="{% url 'home' %}#map">从感兴趣的概念找联系 →</a>
+    {% for row in rows %}
+      {% if row.end %}
+        </div></details>
+      {% else %}
+        {% if row.branch %}<details{% if row.expanded %} open{% endif %}><summary>{% endif %}
+        <a {% if row.node.pk == question.pk %}aria-current="page"{% endif %}
+           href="{% url 'research:detail' row.node.pk %}">{{ row.node.title }}</a>
+        {% if row.branch %}</summary><div>{% endif %}
+      {% endif %}
+    {% endfor %}
+  </nav>
+  </details>
+  <article class="panel question-view">
+    {% if question %}
+      <nav aria-label="当前问题路径">
+        {% for node in trail %}
+          {% if not forloop.last %}<a href="{% url 'research:detail' node.pk %}">{{ node.title }}</a> / {% else %}当前问题{% endif %}
+        {% endfor %}
+      </nav>
+      <h1>{{ question.title }}</h1>
+      <p class="hint">{{ question.created_at|date:"Y年n月j日 H:i" }} 提出</p>
+      {% if source %}
+        <details class="source-drawer" open>
+          <summary>提问时的原件与参数</summary>
+          {% include "research/source.html" %}
+        </details>
+      {% endif %}
+      <div class="research-actions">
+      <a class="question-action" href="{% url 'research:ask' %}?parent={{ question.pk }}">提出子问题</a>
+      {% if question.parent_id %}<a href="{% url 'research:detail' question.parent_id %}">返回上级</a>{% endif %}
+      </div>
+      {% include "research/linked_experiments.html" %}
+      {% include "research/journal.html" %}
+    {% else %}
+      {% if overview %}
+        <h1>我的研究问题</h1>
+        <p class="hint">首页继续项置顶，其余按提问时间从新到旧排列。</p>
+        <ol class="question-overview">
+        {% for row in overview %}
+          <li{% if row.selected %} class="picked"{% endif %}>
+            <div class="hint">{% if row.selected %}<strong>首页继续项　</strong>{% endif %}{{ row.node.created_at|date:"Y年n月j日" }}{% if row.parent %}　分支 · {{ row.parent.title|truncatechars:32 }}{% endif %}{% if row.node.experiments %}　关联实验 {{ row.node.experiments }} 项{% endif %}</div>
+            <h2><a href="{% url 'research:detail' row.node.pk %}">{{ row.node.title }} →</a></h2>
+            {% if row.node.last_thought %}<p>{{ row.node.last_thought|truncatechars:120 }}</p>{% endif %}
+            {% if row.node.next_step %}<p><strong>下次继续　</strong>{{ row.node.next_step|truncatechars:100 }}</p>{% endif %}
+          </li>
+        {% endfor %}
+        </ol>
+      {% else %}
+        <h1>还没有研究问题</h1>
+        <p>从你正在看的内容提问，稍后可以回到同一处。</p>
+        <div class="question-start">
+          <a href="{% url 'home' %}#observe-20"><strong>看一次放电</strong>比较三个观察窗，保留提问时的时长和放电次数。</a>
+          <a href="{% url 'atlas' %}#pons"><strong>定位脑桥</strong>沿三个方向查看脑切片，保留当前坐标。</a>
+          <a href="{% url 'scope' %}#lif-entry"><strong>读懂模型</strong>从方程、数学先修或论文解读中提出疑问。</a>
+        </div>
+      {% endif %}
+    {% endif %}
+  </article>
+</div>
+{% endblock %}

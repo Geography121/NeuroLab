@@ -1,0 +1,55 @@
+#map {color:#17394b;margin:0 auto 32px;line-height:1.6;overflow-wrap:anywhere}
+#map .cm-head,#map .cm-tools,#map .cm-actions,#map .cm-saved{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#map .cm-head{margin:0 0 20px}
+#map .cm-head :is(h1,h2){font:700 clamp(25px,3vw,34px)/1.35 "Microsoft YaHei",sans-serif;margin:0;color:#16364a}
+#map p{margin:6px 0;color:#48616d}
+#map a,#map button{color:#09695f;font-weight:600;cursor:pointer}
+#map button{border:1px solid currentColor;border-radius:6px;padding:5px 12px;font:inherit;background:transparent}
+#map .cm-body{display:grid;grid-template-columns:1.03fr 1fr;border:1px solid #cadad7;background:white;border-radius:14px;overflow:hidden}
+#map .cm-board{background:radial-gradient(#295065 0.65px,transparent 1px) 0 0/13px 13px,#102f43;color:#f4fcff;padding:clamp(18px,2.4vw,32px)}
+#map .cm-tools button{color:#95ebd8;background:#143e50}
+#map .cm-tools button[aria-pressed=true]{color:#ffce80}
+#cm-groups>div{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:17px}
+#cm-groups strong{grid-column:1/-1;color:#acd1da;font-size:14px;display:flex;align-items:center;gap:12px}
+#cm-groups strong:after{content:'';height:1px;background:#31566b;flex:1}
+#map #cm-groups a{display:grid;place-items:center;text-align:center;padding:10px 1px;background:#1d4258;color:#effaff;border-radius:5px;font-weight:500;font-size:15px;border:1px solid transparent}
+#map #cm-groups a.related{border-color:#79cbbc}
+#map #cm-groups a:is(:hover,:focus-visible){border-color:#ffd98c}
+#map #cm-groups a[aria-current=true]{background:#8de5d2;color:#103545;font-weight:bold}
+#map .cm-read{padding:clamp(18px,2.4vw,32px);min-width:0}
+#map .cm-read h2{font-size:26px;margin:0 0 8px}
+#map .cm-read p{color:#234452;line-height:1.8}
+#map .cm-read .cm-observe{border-left:3px solid #d49045;padding-left:13px;margin:16px 0}
+#map #cm-page div a{display:block;font-size:14px;line-height:1.55;border-top:1px solid #e2ebe9;padding:7px 0}
+#cm-page span{color:#435e69;font-weight:400}
+#map .cm-actions{margin-top:16px;justify-content:flex-start;font-size:14px;gap:16px}
+#map #cm-tool{color:white;background:#08665d;padding:10px 13px;border-radius:6px}
+#map .cm-saved{justify-content:flex-start;font-size:14px;margin-top:12px;color:#47606a}
+#cm-saved a{margin-right:12px}
+#map .cm-saved small{margin-left:auto}
+#cm-groups svg,.cm-key{display:none}
+#map .cm-tools strong{margin-right:auto}
+#map .cm-tools{justify-content:flex-start}
+#cm-view{display:none}
+@media(min-width:1060px){
+  #cm-view{display:inline-block}
+  #cm-groups.graph{position:relative;height:390px;margin:10px 0}
+  #cm-groups.graph svg{display:block;position:absolute;width:100%;height:100%;inset:0;pointer-events:none}
+  #cm-groups.graph line{vector-effect:non-scaling-stroke;stroke:#55788c;stroke-width:1.4}
+  #cm-groups.graph line.lit{stroke:#8cead8;stroke-width:2.5}
+  #cm-groups.graph>div{display:contents}
+  #cm-groups.graph strong{display:none}
+  #map #cm-groups.graph a{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);white-space:nowrap;border-radius:24px;padding:7px 11px;font-size:14px}
+  #cm-groups.graph+.cm-key{display:block;color:#b8d9e4}
+}
+#map .cm-library{margin-top:16px;font-size:14px}
+#map .cm-library summary{cursor:pointer;color:#34556b}
+#map .cm-library small{display:block;color:#47606a}
+#map .cm-top{display:none}
+@media(max-width:760px){#map .cm-top{display:inline-block;margin-top:14px}}
+#cm-route:not(:empty){border-bottom:1px solid #cadad7;margin-bottom:14px;padding-bottom:14px;font-size:14px}
+#cm-route strong{display:block;margin-bottom:10px;color:#47606a}
+#map #cm-route p{border-left:2px solid #95c4ba;padding-left:12px;margin:4px 8px;font-size:14px}
+#cm-route [aria-current=true]{background:#c7eee3;padding:2px 7px}
+@media(max-width:960px){#cm-groups>div{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){#map .cm-body{grid-template-columns:1fr}#cm-groups>div{grid-template-columns:repeat(4,1fr);margin-top:10px}#map #cm-groups a{font-size:13px;min-height:44px;padding:4px 0}#map .cm-saved small{margin:0}#map .cm-head{font-size:14px}}

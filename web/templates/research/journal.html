@@ -1,0 +1,15 @@
+<section id="journal" aria-labelledby="journal-heading">
+  <div class="journal-header">
+  <h2 id="journal-heading">个人研究日志</h2>
+  <form id="focus-form" method="post" action="{% url 'journal:save' question.pk %}">
+    {% csrf_token %}
+    <input type="hidden" name="ticket" value="{{ focus_ticket }}">
+    <button type="submit">仅设为首页继续项</button>
+  </form>
+  </div>
+  <details{% if not journal_entries %} open{% endif %}>
+    <summary>写下思考</summary>
+    {% include "research/journal_form.html" %}
+  </details>
+  {% include "research/activity_list.html" %}
+</section>

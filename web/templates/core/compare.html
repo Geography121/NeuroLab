@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}两次运行对比｜NeuroLab{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'core/compare.css' %}">{% endblock %}
+{% block content %}
+<div class="run-pair">
+<nav class="experiment-nav"><a href="{% url 'lab_index' %}#compare-runs">← 重新选择运行</a>
+{% if research %}<a id="ask-compare" href="{% url 'research:ask' %}?kind=compare&amp;a={{ a|urlencode }}&amp;b={{ b|urlencode }}">从这组对比提问 →</a>{% endif %}</nav>
+<h1>两次运行对比</h1>
+{% if error %}<p class="notice notice-error" id="compare-error">{{ error }}</p>
+{% else %}
+<div class="pair-grid">
+{% for r in records %}
+<section class="panel" id="compare-{{ r.letter|lower }}">
+<strong>{{ r.letter }} · {% if r.archive %}正式记录{% else %}试运行{% endif %}</strong>
+<a href="{{ r.url }}">查看原件 →</a>
+<code>{{ r.id }}</code>
+{% if research and not r.archive %}
+{% if r.question %}归属 · <a href="{% url 'research:detail' r.question.pk %}">{{ r.question.title }}</a>
+{% else %}{{ r.warning|default:"未关联问题" }}{% endif %}
+{% endif %}
+</section>
+{% endfor %}
+</div>
+<section class="panel">
+<h2>窗口内观察到了什么？</h2>
+{% if changes %}<p>有差异的字段包括{{ changes|join:"、" }}。{% if changes|length > 1 %}多项条件不同，不能把结果差异归因于单一因素。{% endif %}</p>
+{% else %}<p>已列条件未见差异。缺失字段无法核对。</p>{% endif %}
+{% if timeline %}
+{{ timeline|json_script:"spikes" }}
+<div id="raster" hidden>
+<div class="pair-grid"><strong id="tally"></strong><span>每条竖线代表一次放电，斜纹区未观察。</span></div>
+<canvas aria-label="A、B 放电时间轴，计数见上方"></canvas>
+<input type="range" min="0" step="any" aria-label="计数截止时间（毫秒）">
+<button id="common-window">只看共同观察窗</button>
+<button id="full-window">查看全程</button>
+</div>
+<script defer src="{% static 'core/compare.js' %}"></script>
+{% else %}<p>放电时刻缺失或与记录不符，无法绘制时间轴。</p>{% endif %}
+<table id="compare-results" aria-label="放电结果">
+<caption>原始观察窗 · 全程结果</caption>
+<thead><tr><th>指标</th><th>A</th><th>B</th></tr></thead>
+<tbody>{% for name,x,y in results %}<tr><th scope="row">{{ name }}</th><td>{{ x }}</td><td>{{ y }}</td></tr>{% endfor %}</tbody>
+</table>
+<p>窗口计数率用放电次数除以观察秒数。窗内零次只能说明这段时间未见放电，不能单凭它判断电流太弱。至少两次放电才能用间隔估计频率。</p>
+<p class="hint">解析稳态描述持续恒流下的长期行为。首次等待不含复位后的不应期，之后的间隔包含不应期。这里仅核对 LIF 模型，未用真实神经元验证。</p>
+</section>
+<section class="panel">
+<h2>膜电位原图</h2>
+<p>两图保留各自的时间轴与纵轴。选择图片可查看原尺寸，复位线不代表真实尖峰波形。</p>
+<div class="pair-grid">
+{% for r in records %}
+<div><strong>{{ r.letter }} · {{ r.detail.summary.duration_ms }} ms</strong>
+{% if r.detail.figure_exists %}<a href="{{ r.image }}"><img src="{{ r.image }}" alt="{{ r.letter }} 的膜电位原图"></a>{% else %}<p>原图缺失</p>{% endif %}
+{% if not r.detail.trace_exists %}<p>轨迹文件缺失</p>{% endif %}</div>
+{% endfor %}
+</div>
+</section>
+<section class="panel">
+<h2>逐项核对条件</h2>
+<table id="compare-conditions" aria-label="运行条件">
+<thead><tr><th>条件</th><th>A</th><th>B</th></tr></thead>
+<tbody>{% for name,x,y,diff in conditions %}<tr{% if diff %} class="changed"{% endif %}><th scope="row">{{ name }}{% if diff %} · 不同{% endif %}</th><td>{{ x|default_if_none:"未记录" }}</td><td>{{ y|default_if_none:"未记录" }}</td></tr>{% endfor %}</tbody>
+</table>
+</section>
+{% endif %}
+</div>
+{% endblock %}

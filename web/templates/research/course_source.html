@@ -1,0 +1,8 @@
+<p>课程 · {{ source.course_title }}（{{ source.course_status }}）</p>
+{% if source.lesson %}<p>章节 · {{ source.lesson_title }}（{{ source.lesson_status }}）</p>{% endif %}
+<p>{% if source.total %}本地收录章节已完成 {{ source.completed }}/{{ source.total }} 章{% else %}尚未收录章节{% endif %}</p>
+{% if source_url %}
+  <a href="{{ source_url }}">回到原{% if source.lesson %}章节{% else %}课程{% endif %} →</a>
+{% else %}
+  <p>原条目已移除或来源已变更，已保留提问时的信息。</p>
+{% endif %}

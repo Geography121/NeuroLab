@@ -1,0 +1,60 @@
+/* 首页线刻图用于辨认入口，资料来源在恢复浏览位置后仍保留。 */
+.desk-title { align-items: baseline; flex-wrap: wrap; row-gap: .25rem; }
+.resume-research { display:grid; grid-template-columns:minmax(0,1.85fr) minmax(260px,1fr); background:#fffefa; border:1px solid #d4ded9; border-radius:14px; overflow:hidden; }
+.resume-page,.resume-evidence { padding:clamp(20px,3vw,38px); min-width:0; overflow-wrap:anywhere; }
+.resume-cells { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:.65rem; margin:1rem 0 .65rem; }
+.resume-cells > div { background:#edf5f1; color:#315c58; padding:.85rem; border-radius:10px; font-size:.9rem; line-height:1.65; }
+.resume-cells p { margin:.2rem 0; font:inherit; }
+#resume-pair a { color:#12655d; text-decoration:underline; text-underline-offset:.2em; }
+.resume-page .resume-label { color:#12655d; font-size:.875rem; letter-spacing:.06em; font-weight:600 }
+.resume-page h2 { font:700 clamp(1.5rem,2.3vw,2rem)/1.4 SimSun,serif; margin:.75rem 0 1.15rem; }
+.resume-page h2 a { color:#133f42 }
+.resume-page h2 a:hover { text-decoration:underline; }
+.resume-page .resume-next { border-top:1px solid #d2dfdc; padding-top:1rem; margin-top:1.15rem; color:#174d49; }
+.resume-evidence { background:#113c3f; color:#e6f0eb; display:flex; flex-direction:column; gap:.7rem; }
+.resume-evidence strong { font-weight:500; color:#ffce99; }
+.resume-evidence a { padding-top:.65rem; color:#f7fffb; border-top:1px solid #ffffff38; }
+.resume-evidence small { display:block; font: .8rem/1.6 Consolas,monospace; color:#a1e8d9; }
+.recent-questions { display:flex; flex-wrap:wrap; gap:.6rem 1.4rem; padding-bottom:1rem; overflow-wrap:anywhere; }
+@media(max-width:760px){ .resume-research {grid-template-columns:1fr} .desk-tools {flex-wrap:wrap; gap:10px;} }
+.desk-title h1 { color: #133f42; }
+.desk-title p, .portal-caption { margin: 0; color: #465d62; font-size: .92rem; }
+.modules .anatomy { --ground: #143847; --print: #aee2e2; }
+.modules .signal { --ground: #154743; --print: #ffcf96; }
+.modules .index { --ground: #e4ece8; }
+.modules .references { --ground: #e5e8ef; --print: #384c72; }
+.modules a { display: flex; flex-direction: column; overflow-wrap: anywhere; }
+.modules a:is(.anatomy,.signal), .modules :is(.anatomy,.signal) small { color: #f5faf7; }
+.modules a:focus-visible { outline: 3px solid #963b11; outline-offset: 3px; }
+.modules span { padding-right: 1.25rem; }
+.modules small { margin-bottom: 1rem; }
+.modules em {
+  margin-top: auto;
+  padding-top: .6rem;
+  font: 500 .825rem/1.55 system-ui, sans-serif;
+  color: var(--print);
+  border-top: 1px solid color-mix(in srgb, currentColor 33%, transparent);
+}
+.portal-caption { margin-top: .7rem; font-size: .85rem; }
+.desk-library .section-head { flex-wrap: wrap; column-gap: 1rem; }
+.desk-library .logbook > p { text-wrap: balance; }
+.desk-library .empty-state { padding-inline: 0; background: transparent; border: none; }
+@media (max-width: 46rem) {
+  .desk-title p { flex-basis: 100%; }
+}
+@media (max-width: 570px) {
+  .modules small, .modules em { font-size: .8125rem; }
+  .modules a:after { content: none; }
+  .modules span { padding-right: 0; }
+  .desk-title { row-gap: .25rem; }
+}
+@media (max-width: 390px) {
+  .modules { grid-template-columns: minmax(0, 1fr); }
+  .modules a { display: grid; grid-template-columns: minmax(0, 1fr) 30%; gap: .25rem; }
+  .modules svg { grid-column: 2; grid-row: 1 / 4; align-self: center; margin: 0; }
+  .modules small { margin-bottom: .5rem; }
+  .modules em { grid-column: 1 / -1; }
+}
+@media (forced-colors: active) {
+  .modules a:focus-visible { outline-color: Highlight; }
+}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load static reading %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'core/library.css' %}">{% endblock %}
+
+{% block title %}{{ note.title }}｜NeuroLab{% endblock %}
+
+{% block content %}
+<div class="library reader">
+<section class="panel">
+  <p class="crumb">
+    {% if request.GET.from == 'home' %}<a href="{% url 'home' %}#notes">← 返回最近笔记</a>
+    {% else %}<a href="{% url 'notes_list' %}{{ list_suffix }}#note-{{ note.pk }}">← 返回笔记列表</a>{% endif %}
+  </p>
+  <h1>{{ note.title }}</h1>
+  {% if research_enabled %}<p><a id="ask-note" href="{% url 'research:ask' %}?kind=note&amp;key={{ note.note_id|urlencode }}">从这篇笔记提问 →</a></p>{% endif %}
+  <p class="note-meta">
+    <span>{{ note.get_kind_display }}</span>
+    <span>{{ note.get_provenance_display }}</span>
+    {% for topic in note.topics.all %}<span>主题：{{ topic.name }}</span>{% endfor %}
+    <span>修改于 {{ note.updated_at|date:"Y-m-d H:i" }}</span>
+  </p>
+
+  {% if error %}
+  <div class="empty-state">
+    <p>{{ error }}</p>
+    <p>Markdown 原文不会被网站修改；修复文件或路径后重建索引即可恢复。</p>
+  </div>
+  {% else %}
+    <article class="note-body">
+      {% for kind, content in document.body|note_blocks:note.title %}
+        {% if kind == 'h2' %}<h2>{{ content }}</h2>
+        {% elif kind == 'h3' %}<h3>{{ content }}</h3>
+        {% elif kind == 'ul' %}<ul>{% for text in content %}<li>{{ text }}</li>{% endfor %}</ul>
+        {% elif kind == 'ol' %}<ol>{% for text in content %}<li>{{ text }}</li>{% endfor %}</ol>
+        {% else %}<p>{{ content|join:" " }}</p>{% endif %}
+      {% endfor %}
+      <details><summary>查看 Markdown 正文</summary><pre>{{ document.body }}</pre></details>
+    </article>
+    <nav class="reading-links" aria-label="继续学习">
+      {% if note.note_id == 'demo-action-potential' %}<a href="{% url 'home' %}#signal">动作电位课程</a>
+      <a href="{% url 'lif_grid' %}">比较模拟放电</a>
+      {% elif note.note_id == 'demo-synaptic-transmission' %}<a href="{% url 'home' %}#synapse">突触传递课程</a>
+      {% elif note.note_id == 'demo-question-plasticity' %}<a href="{% url 'home' %}#plasticity">突触可塑性课程</a>
+      {% endif %}
+      <a href="{% url 'home' %}#map">浏览学习地图</a>
+    </nav>
+    <aside>
+      <h2>核对来源</h2>
+      <p class="hint">笔记原文 · <code>{{ note.relative_path }}</code></p>
+      {% for source in document.sources %}
+      <p><a href="{{ source }}" target="_blank" rel="noopener noreferrer">{{ source }}</a></p>
+      {% empty %}
+      <p>笔记元数据中未列出来源链接。</p>
+      {% endfor %}
+      <a href="{% url 'papers_list' %}">到文献库查证 →</a>
+    </aside>
+  {% endif %}
+</section>
+</div>
+{% endblock %}

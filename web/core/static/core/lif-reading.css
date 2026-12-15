@@ -1,0 +1,19 @@
+.lif-reading {
+  margin-block: 2.25rem;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+}
+.lif-reading :is(article, section) { scroll-margin-top: 1.4rem; }
+.lif-reading :focus-visible { outline: 3px solid #99521b; outline-offset: 3px; }
+.lif-reading :target { border-left: 3px solid #146361; padding-left: 1rem; }
+.lif-reading p { max-width: 48rem; margin-block: .7rem; }
+.lif-reading h3 { font-size: 1.25rem; margin: .3rem 0; }
+.lif-reading article { margin: 2rem 0 1rem; }
+.lif-reading a { color: #135e5a; text-decoration: underline; text-underline-offset: .23em; }
+.lif-reading .lif-label, .lif-index span { display: block; font-size: .9rem; color: #465f67; }
+.lif-index, .lif-prep { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1.3rem; }
+.lif-index a { padding: 1rem 0; border-top: 2px solid #799a94; text-decoration: none; }
+.lif-index a:hover { border-color: #146361; text-decoration: underline; }
+.lif-equation { padding: .75rem 1rem; background: #e9f2ef; font: 1.35rem/1.65 Cambria, Georgia, serif; }
+.lif-links { display: flex; flex-wrap: wrap; gap: .5rem 1.8rem; padding-block: .45rem; }
+.lif-prep { margin-top: 1.5rem; padding-block: 1rem; border-block: 1px solid var(--line); }

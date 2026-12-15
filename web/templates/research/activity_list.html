@@ -1,0 +1,45 @@
+{% load research_timeline %}
+<section aria-label="客观活动" class="research-timeline">
+  <h3>问题时间线</h3>
+  <p class="hint">最新记录在前。客观活动只记打开动作和分支创建，不记录检索词与站外浏览内容。</p>
+  <div id="history-tools" hidden>
+    <label>日期（北京时间）<select id="history-date"><option value="all">全部日期</option></select></label>
+    <label>记录类型<select id="history-kind">
+      <option value="all">全部记录</option><option value="personal">我的原话</option>
+      <option value="next">写过下一步</option><option value="experiment">实验归属更新</option>
+      <option value="activity">客观活动</option>
+    </select></label>
+    <button type="button" id="history-reset">重置筛选</button>
+    <output id="history-count" aria-live="polite"></output>
+  </div>
+  <ol>
+    {% research_timeline journal_entries activity_rows linked_experiments as timeline %}
+    {% for event in timeline %}
+      {% if event.record %}
+      <li data-kind="experiment">
+        <span>实验归属更新</span>
+        <time datetime="{{ event.at|date:'c' }}">{{ event.at|date:"Y-m-d H:i" }}</time>
+        {% if event.record.href %}<a href="{{ event.record.href }}">{{ event.record.link.get_kind_display }} · {{ event.record.link.record_id }}</a>
+        {% else %}原件暂不可用 · {{ event.record.link.record_id }}{% endif %}
+      </li>
+      {% elif event.entry %}
+      <li class="personal" data-kind="personal"{% if event.entry.next_step %} data-next{% endif %}>
+        <article class="thought-record" data-entry="{{ event.entry.pk }}">
+          <strong>我的原话</strong>
+          <time datetime="{{ event.at|date:'c' }}">{{ event.at|date:"Y-m-d H:i" }}</time>
+          <p>{{ event.entry.thought }}</p>
+          {% if event.entry.next_step %}<details open><summary>下次继续</summary><p>{{ event.entry.next_step }}</p></details>{% endif %}
+        </article>
+      </li>
+      {% else %}
+      <li data-kind="activity">
+        <span>客观活动</span>
+        <time datetime="{{ event.at|date:'c' }}">{{ event.at|date:"Y-m-d H:i" }}</time>
+        {% if event.url %}<a href="{{ event.url }}">{{ event.label }}</a>{% else %}{{ event.label }}{% endif %}
+      </li>
+      {% endif %}
+    {% empty %}
+      <li>从这里进入脑图谱、模拟实验、笔记或文献，即可留下访问线索。</li>
+    {% endfor %}
+  </ol>
+</section>

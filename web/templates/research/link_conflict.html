@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}归属已变更｜NeuroLab{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1>实验归属已变更</h1>
+  <p>打开页面后，这条记录的归属已更新。本次提交没有覆盖更新，实验原件保持不变。</p>
+  <p>记录编号 <code>{{ record_id }}</code></p>
+  <a id="review-link" href="{{ record_url }}">查看当前归属并重新确认</a>
+</section>
+{% endblock %}

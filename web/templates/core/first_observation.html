@@ -1,0 +1,37 @@
+<section id="observe" aria-labelledby="observe-title" tabindex="-1">
+  <div class="obs-copy">
+    <strong>示例问题　/　神经元放电</strong>
+    <h2 id="observe-title">20 毫秒内没有放电，<br>就能断定电流太弱吗？</h2>
+    <p>从静息电位 −70 mV 开始，持续输入 0.400 nA 恒流。<span id="obs-explain">试着把观察窗延长到 100 ms，看看膜电位能否达到阈值。</span></p>
+    <div class="obs-links">
+      {% if research_enabled %}<a id="observe-ask" href="/research/new/?kind=window&amp;duration=20">从当前窗口提问 →</a>{% endif %}
+      <a href="/lab/scope/#window-study">对照观察窗</a>
+      {% url 'lif_grid' as grid_url %}{% if grid_url %}<a id="observe-grid" href="{{ grid_url }}">探索电流与时长 →</a>{% endif %}
+      <a href="/lab/scope/#lif-entry">读懂模型</a>
+    </div>
+  </div>
+  <div class="obs-panel">
+    <div class="obs-controls" role="group" aria-label="观察窗" hidden>
+      <span>观察窗</span>
+      <button type="button" data-window="20" aria-pressed="true">20 ms</button>
+      <button type="button" data-window="100" aria-pressed="false">100 ms</button>
+      <button type="button" data-window="1000" aria-pressed="false">1000 ms</button>
+    </div>
+    <div class="obs-plot" aria-hidden="true">
+      <span>−55</span><span>−70</span>
+      <svg viewBox="0 0 1000 160" preserveAspectRatio="none">
+        <path stroke="#ffc785" stroke-dasharray="6 5" d="M0 0H1000"/>
+        <path id="obs-voltage" stroke="#7de9d6" stroke-width="2" fill="none" d="M0 160 Q250 75 500 52 T1000 12"/>
+        <path id="obs-events" stroke="#ffc785" stroke-width="4"/>
+      </svg>
+      <div><span>0</span><span id="obs-mid">10</span><span id="obs-end">20 ms</span></div>
+    </div>
+    <div class="obs-key">实线为膜电位 (mV)　虚线为阈值　短竖线为放电</div>
+    <div class="obs-result" aria-live="polite" aria-atomic="true">
+      <strong id="observe-count">0 次放电</strong>
+      <span>首次放电　<b id="obs-first">未观察到</b></span>
+    </div>
+    <small>LIF 模型预计算事件 · 电位示意图中的复位线不代表真实动作电位波形。</small>
+  </div>
+  <template id="obs-data">{% include 'core/window_values.html' %}</template>
+</section>

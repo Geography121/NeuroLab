@@ -1,0 +1,13 @@
+<section class="scan-record" aria-label="四格现场">
+  <a href="{{ source_url }}">回到四格现场 · {{ source.scan.moment|floatformat:2 }} ms →</a>
+  <p>游标{% if source.scan.outside %}已越过短窗{% else %}在共同观察段内{% endif %}。截至此刻，{{ source.reference.pa }} pA 累计 {{ source.scan.counts.0 }} 次，{{ source.pa }} pA 累计 {{ source.scan.counts.1 }} 次。</p>
+  <table>
+    <caption>完整观察窗内的放电次数</caption>
+    <thead><tr><th scope="col">输入</th><th scope="col">{{ source.reference.ms }} ms</th><th scope="col">{{ source.ms }} ms</th></tr></thead>
+    <tbody>
+      {% for row in source.scan.rows %}
+        <tr><th scope="row">{{ row.pa }} pA</th><td>{{ row.short }} 次</td><td>{{ row.long }} 次</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>

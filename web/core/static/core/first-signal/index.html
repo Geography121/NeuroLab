@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第一课 · 读懂一次放电 | NeuroLab</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1160px;padding:0 5%;background:#f4f6f2;color:#152f38;font:17px/1.8 "Microsoft YaHei UI",sans-serif}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{padding:22px 0;border-bottom:1px solid #cad7d3}a{color:#00665b}header strong{font:700 22px Arial}small,summary{font-size:14px;color:#526970}
+h1{font-size:clamp(26px,3.1vw,42px);letter-spacing:-.04em;line-height:1.35;margin:24px 0 14px}
+h2{font-size:21px;line-height:1.5;margin:0 0 14px}p{margin:12px 0}
+main{display:grid;grid-template-columns:1.6fr 1fr;gap:28px;align-items:start;margin:26px 0}
+figure{margin:0;background:#102f3a;border-radius:20px;color:white;padding:5%}figure small{color:#c2d6d7}
+svg{display:block;width:100%;margin:18px 0}figcaption{font-size:15px;min-height:60px;color:#deeeee}
+b{color:#00675c}strong#meter{color:#8cf0ce;font:600 18px monospace}
+button,summary{cursor:pointer}button{background:white;font:inherit;font-size:15px;color:inherit;border:1px solid #bbcdca;border-radius:10px;padding:9px 14px}
+button:hover,button[aria-pressed=true]{border-color:#00766b;color:#00594e;background:#d8f4e9}
+button.primary{background:#00665c;color:white;border:0;padding:12px 22px}
+nav{justify-content:start;margin-top:22px}nav button{background:transparent;border-color:transparent}
+#choices button{display:block;width:100%;text-align:left;margin:8px 0}
+#feedback{color:#005d55;font-size:16px}details{padding:16px 0;border-top:1px solid #cad7d3;font-size:15px}summary{font-weight:bold}
+@media(max-width:800px){main{display:block}aside{margin:22px 0}nav{gap:0}nav button{padding:6px}body{font-size:16px}figure{padding:4%}}
+</style>
+<header><strong>NeuroLab</strong><small>入门课　01　 /　 单个神经元　 ·　 约 5 分钟</small><a id="home" href="/">回首页</a></header>
+<nav aria-label="课程步骤"></nav>
+<h1>没看到放电，能说明电流太弱吗？</h1>
+<div id="intro"></div>
+<main>
+<figure>
+<div class="row"><small>模拟记录　/　膜电位（毫伏）</small><strong id="meter"></strong></div>
+<svg viewBox="0 0 520 265" role="img" aria-label="膜电位曲线，虚线为负55毫伏门槛"></svg>
+<figcaption id="caption"></figcaption>
+</figure>
+<aside><h2 id="question"></h2><div id="choices"></div><p id="feedback" aria-live="polite"></p><button id="next" class="primary" hidden></button></aside>
+</main>
+<details><summary>这条曲线从哪里来？它能说明什么？</summary>
+<p>这是 NeuroLab 的漏电积分发放模型（LIF）在恒定电流下的预计算输出。它用一个电压代表整个神经元，适合研究输入、等待时间与放电时刻的关系。它没有模拟树突的空间结构、离子通道或真实动作电位的波形。这里的门槛只适用于这组参数。</p>
+<p>本课以橙点标记模型记录的放电事件。每次达到 −55 毫伏就重置到 −70 毫伏，保持 2 毫秒后继续响应。图中竖线表示重置。电压每 0.1 毫秒取样，放电时间由模型在采样点之间求出。</p>
+<p>复核方法：膜电阻 40 兆欧，时间常数 10 毫秒。放电前的电压为 −70 + 40 I (1 − e<sup>−t/10</sup>) 毫伏，其中 I 用纳安、t 用毫秒。令极限电压等于门槛，可得临界电流 15 ÷ 40 = 0.375 纳安。</p>
+<p>延伸阅读（联网）　<a href="https://neuronaldynamics.epfl.ch/online/Ch1.S3.html">EPFL 模型原理</a> · <a href="https://neuronaldynamics.epfl.ch/online/Ch1.S4.html">模型局限</a> · <a href="https://neuronaldynamics-exercises.readthedocs.io/en/latest/exercises/leaky-integrate-and-fire.html">原版计算练习</a></p>
+</details>
+<script src="records.js"></script>
+<script>
+const $=id=>document.getElementById(id)
+if(location.protocol==='file:')$('home').hidden=true
+const key='neurolab.firstSignal.v1'
+let stage=0
+try{stage=Number(localStorage.getItem(key))}catch{}
+if(![0,1,2,3].includes(stage))stage=0
+const names=['读图','延长观察','改变电流','自测']
+function plot(pa,d){
+ const [v,events]=records[pa],spikes=events.filter(t=>t<=d)
+ $('meter').textContent=(pa/1000).toFixed(3)+' nA'
+ const x=t=>52+448*t/d,y=u=>35+12*(-55-u)
+ let path='M52 215',j=0
+ for(let i=1;i<=10*d;i++){
+  if(j<spikes.length&&spikes[j]<=i/10)path+=' L'+x(spikes[j++])+' 35 V215'
+  path+=' L'+x(i/10).toFixed(2)+' '+y(v[i]).toFixed(3)
+ }
+ let grid=''
+ for(let i=0;i<=5;i++){
+  const t=d*i/5
+  grid+='<path stroke="#30515c" d="M'+x(t)+' 35V215"/><text x="'+x(t)+'" y="238" text-anchor="middle">'+t+'</text>'
+ }
+ for(let u=-70;u<=-55;u+=5)grid+='<text y="'+(y(u)+6)+'">'+u+'</text><path stroke="#45636a" d="M52 '+y(u)+'H500"/>'
+ document.querySelector('svg').innerHTML='<g fill="#dbe9e9" font-size="17">'+grid+'<text x="235" y="262">时间（毫秒）</text><text x="52" y="21" fill="#ffc585">放电门槛</text></g><path d="M52 35H500" stroke="#ffc585" stroke-dasharray="5 5"/><path d="'+path+'" fill="none" stroke="#78edd2" stroke-width="3"/>'+spikes.map(t=>'<circle cx="'+x(t)+'" cy="35" r="6" fill="#ffc585"/>').join('')
+ $('caption').textContent='观察 '+d+' 毫秒，记录到 '+spikes.length+' 次放电。'+(spikes.length?'橙点标出放电时刻（毫秒） '+spikes.map(t=>t.toFixed(2)).join('、')+'。':'结束时膜电位为 '+v[d*10].toFixed(4)+' 毫伏。')
+}
+function lesson(s){
+ stage=s
+ try{localStorage.setItem(key,String(s))}catch{}
+ document.querySelector('nav').innerHTML=names.map((n,i)=>'<button aria-pressed="'+(i===s)+'">0'+(i+1)+'　'+n+'</button>').join('')
+ document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>lesson(i))
+ $('feedback').textContent='';$('choices').replaceChildren();$('next').hidden=true
+ function choice(text,action){
+  const b=document.createElement('button');b.textContent=text
+  b.onclick=()=>{for(const el of $('choices').children)el.setAttribute('aria-pressed',el===b);action()}
+  $('choices').append(b)
+ }
+ function reply(text,pass){
+  $('feedback').textContent=text;$('next').hidden=!pass
+  $('next').textContent=s===3?'再学一次':'下一步 · '+names[s+1]+' →'
+  $('next').onclick=()=>lesson((s+1)%4)
+ }
+ plot(s===3?380:400,20)
+ if(s===0){
+  $('intro').innerHTML='细胞膜内外有电压差，叫作<b>膜电位</b>。这条绿线从左往右记录它怎样变化。数值从 −70 升到 −55 毫伏时，这个模型就记一次放电。'
+  $('question').textContent='前 20 毫秒，能确定什么？'
+  choice('膜电位升高了，但还没放电',()=>reply('对。绿线在升高，却还没碰到虚线。没有放电也可以有电压变化。',true))
+  choice('神经元完全没有响应',()=>reply('看看绿线的起点和终点。即使没有橙点，电压也发生了变化。再选一次。',false))
+ }else if(s===1){
+  $('intro').textContent='电流是我们给模型的输入，纳安（nA）是电流单位。固定电流为 0.400 纳安，只改变记录长度，留意横轴的终点。'
+  $('question').textContent='如果继续看下去呢？'
+  for(const d of [20,30,100])choice('观察 '+d+' 毫秒',()=>{plot(400,d);reply(d===20?'这段记录还太短，试试 30 毫秒。':d===30?'第一次放电在 27.73 毫秒。竖线表示模型把电压重置。再看 100 毫秒。':'同一个输入，短记录里一次也看不见，长记录里却有三次。观察时间会影响结论。',d===100)})
+ }else if(s===2){
+  $('intro').textContent='固定观察 100 毫秒。想象往漏水的杯子里注水，水位越高漏得越快。如果进出恰好平衡，水位就不再升高。这里的水位代表膜电位。'
+  $('question').textContent='哪种电流能触发放电？'
+  plot(370,100)
+  const seen=new Set()
+  for(const [pa,note] of [[370,'电压趋近 −55.2 毫伏，低于门槛。'],[375,'曲线看起来贴上了虚线。放大数字看，100 毫秒时仍差约 0.00068 毫伏。按模型公式，它只会无限接近门槛。'],[380,'电流略高于临界值，第一次放电仍需等到 43.31 毫秒。']]){
+   choice((pa/1000).toFixed(3)+' 纳安',()=>{plot(pa,100);seen.add(pa);reply(note+(seen.size===3?' 三组已比较，可以自测了。':' 已比较 '+seen.size+'/3 组。'),seen.size===3)})
+  }
+ }else{
+  $('intro').textContent='换回短记录。输入 0.380 纳安，观察 20 毫秒。假设你要给这张图写一句说明。'
+  $('question').textContent='哪一句最符合图中的证据？'
+  choice('这个电流永远不会引发放电',()=>reply('图只画到 20 毫秒，无法直接推断以后的情况。请再选一次。',false))
+  choice('前 20 毫秒没有放电，之后需要继续观察',()=>{plot(380,100);$('choices').replaceChildren();$('question').textContent='第一课完成';$('intro').textContent='现在把刚才的记录延长到 100 毫秒，核对你的判断。';reply('你给结论加上了时间范围。第一次放电在 43.31 毫秒。以后读实验图，先问观察了多久、改变了什么，再下结论。',true)})
+ }
+}
+lesson(stage)
+</script></html>

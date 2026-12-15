@@ -1,0 +1,56 @@
+#bench,#examples{scroll-margin-top:9rem;color:#163749;font:15px/1.55 "Microsoft YaHei",sans-serif;margin:0 0 22px}
+#bench header,#bench .controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#bench header{margin:0 0 14px;position:static;background:none;border:none}
+#bench h1{margin:0 auto 0 0;font-size:26px}
+#analysis-space{display:grid;grid-template-columns:225px minmax(0,1fr);border:1px solid #cddcd9;border-radius:10px;overflow:hidden;background:white}
+#bench aside{background:#eef3ef;padding:16px;min-width:0}
+#bench button,#bench .file,#bench select,#bench input,#bench textarea{font:inherit;color:inherit;border:1px solid #ccd9da;border-radius:5px;background:white;padding:6px 10px;max-width:100%;box-sizing:border-box}
+#bench button,#bench .file,#examples summary{cursor:pointer}
+#bench aside button,#bench .file{display:block;text-align:left;margin:7px 0;overflow-wrap:anywhere;width:100%;box-sizing:border-box}
+#bench #datasets button,#bench #archives button{border:none;background:transparent}
+#bench #datasets [aria-pressed=true],#bench #save,#bench #add-series{background:#08665d;color:white}
+#bench button:hover,#bench .file:hover{outline:2px solid #369989}
+#bench #archives{margin-top:24px;font-size:13px}
+#bench .surface{min-width:0;padding:18px}
+#bench select{max-width:185px}
+#bench #save,#bench #csv{margin-left:auto}
+#bench #legend{margin-top:14px;padding:12px 16px 0;background:#102f46;color:white;overflow-wrap:anywhere}
+#graph{display:block;width:100%;background:#102f46;color:white;fill:white;font-size:13px;cursor:crosshair;touch-action:none}
+#bench input[type=number]{width:108px}
+#bench textarea{display:block;width:100%;margin:10px 0 4px;resize:vertical}
+#bench #measure{font-weight:bold;color:#076359;font-variant-numeric:tabular-nums}
+#bench #measure div+div{color:#895101}
+#bench .limits,#bench #importer{margin:12px 0}
+#bench small{color:#506774}
+#bench #project{width:100%;margin-top:8px}
+#bench #commit,#bench #batch{background:#08665d;color:white}
+#bench #history summary{cursor:pointer;font-weight:bold;color:#08665d;font-size:15px}
+#feedback.success{color:#08665d}
+#chain span{border-radius:5px;background:#dcf2ed;padding:3px 5px}
+#chain b{font-weight:500}
+#bench #chain button{border:none;padding:3px 6px;color:#06534a}
+#bench #versions button{padding:3px 6px;font-size:13px}
+#versions{max-height:230px;overflow:auto}
+#versions a{display:block;white-space:pre-line;overflow-wrap:anywhere;border-bottom:1px solid #c7d7d3;padding:7px 0;font-size:13px}
+#bench aside hr{border:0;border-top:1px solid #c7d7d3;margin:16px 0}
+#recipe{background:#f2f6f6;padding:8px 12px;margin:10px 0;border-left:3px solid #117c72}
+#chain{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:#165753;font-weight:bold;margin-bottom:8px}
+#chain button{background:#dcf2ed;font-weight:400;padding:3px 8px}
+#bench #count{width:72px}
+#bench #batch{margin-left:auto}
+#results{overflow:auto;font-size:14px;margin-top:12px;scroll-margin:8rem}
+#results table{width:100%;font-variant-numeric:tabular-nums;margin:8px 0}
+#results td{padding:6px;border-bottom:1px solid #dfe6e5}
+#results tr:first-child{background:#ecf4f2;font-weight:bold}
+#results td:first-child{overflow-wrap:anywhere;min-width:95px}
+#feedback{color:#904123}
+#examples>summary{padding:14px;border-block:1px solid #cddcd9;font-weight:bold;color:#08665d;font-size:16px}
+#examples .ex-copy>button:last-of-type{margin-top:10px}
+@media(max-width:800px){
+ #analysis-space{grid-template-columns:100%}
+ #bench aside,#bench .surface{padding:10px}
+ #bench aside button,#bench .file{display:inline-block;width:auto;margin:3px}
+ #bench #archives{margin-top:6px}
+ #bench .controls{gap:5px}
+ #bench #save,#bench #csv{margin-left:0}
+}

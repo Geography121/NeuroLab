@@ -1,0 +1,55 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+# A6 起：科学计算环境与网站环境隔离（见 docs/DECISIONS.md D36）
+.venv-lab/
+venv/
+
+# ---- Django ----
+# 本地数据库保存个人状态，不进 Git；备份另行处理（见 docs/DECISIONS.md）
+db.sqlite3
+db.sqlite3-journal
+/staticfiles/
+/media/
+
+# ---- 环境变量与密钥 ----
+.env
+.env.*
+
+# ---- 编辑器 / 系统 ----
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+
+# ---- 日志与临时文件 ----
+*.log
+*.tmp
+
+# ---- 实验产物（A6 起使用）----
+data/runs/
+# P2-1：f-I Sweep 产物（目录即记录，不进 Git；见 docs/SWEEP_RECORD.md）
+data/sweeps/
+# 本次 P2-1 冒烟用的临时 Sweep 目录（可整目录删除）
+data/_tmp_sweep_smoke/
+# marimo 自动生成的会话缓存（可重建，不进 Git）
+lab/apps/__marimo__/
+# `marimo export html` 冒烟导出的临时页面（A6-3，可删除）
+data/smoke/
+
+# ---- 笔记工具（Obsidian 本地状态，不进 Git）----
+vault/notes/.obsidian/
+vault/notes/.trash/
+
+# ---- 数据库备份（本地快照，不进 Git）----
+backups/
+
+# 本地验证证据与隔离浏览器
+/.verify-neurolab/
+
+/data/
+/vault/
+*.sqlite3*
+/.planning/

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>个人实验工作台 · NeuroLab</title>
+<link rel="stylesheet" href="studio.css">
+<script defer src="studio.js"></script>
+</head>
+<body>
+<header><b>NeuroLab　/　个人研究副本</b><a id="back">返回实验记录 ↗</a></header>
+<h1>电流如何改变放电？</h1>
+<p>自定义 Python 实验 · 非标准记录。代码以本机用户权限运行，请只运行本人信任的代码。</p>
+<main>
+<section class="editor">
+<div class="bar"><select id="draft" aria-label="本页草稿"></select><button id="new">＋ 全新草稿</button><button id="run" disabled>▶ 运行并保存版本</button></div>
+<div class="bar guide"><button id="locate">定位变换行</button><span>试在行末加上 <code>* 0.8</code>，预测放电次数。</span></div>
+<textarea id="code" aria-label="Python 个人草稿" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" readonly></textarea>
+<div class="bar"><span id="line"></span><span>草稿仅留在本页 · Ctrl + Enter 运行</span></div>
+</section>
+<aside>
+<section>
+<h2>运行结果</h2>
+<p id="status" role="status">正在加载…</p>
+<div id="error" role="alert"></div>
+<div id="result" hidden>
+<strong id="count"></strong> 次放电
+<p id="inputs"></p>
+<section id="voltage" hidden>
+<div class="bar"><b>膜电位 · mV</b><button id="span" type="button">完整时段</button></div>
+<canvas id="trace" width="1000" height="358" aria-label="膜电位随时间变化，移动下方滑块可读取本次版本的采样值"></canvas>
+<div id="legend"></div>
+<input id="cursor" type="range" aria-label="读取本版采样时刻">
+<output id="sample" for="cursor"></output>
+<small>横轴为时间（ms）。模型复位线不代表真实动作电位波形。</small>
+</section>
+<figure hidden><figcaption>放电时刻（ms）</figcaption><canvas width="1200" height="100" aria-label="放电时间图，具体时刻见下方实际结果"></canvas><div class="axis"><span>0</span><span id="end"></span></div></figure>
+<p id="compare"></p>
+<button id="restore">恢复到新草稿</button>
+<p>恢复保留此版 notebook.py 和 lif.py。再次运行使用本机当前环境。</p>
+<details><summary>实际输入与模型参数</summary><pre id="params"></pre></details>
+<details><summary>实际结果与时间序列</summary><pre id="outputs"></pre></details>
+<details><summary>运行环境与版本信息</summary><pre id="manifest"></pre></details>
+<details><summary>运行源码 · notebook.py</summary><pre id="source"></pre></details>
+<details><summary>模型源码 · lif.py</summary><pre id="model"></pre></details>
+</div>
+</section>
+<section><h2>历史版本</h2><p>运行成功后自动保留独立快照，不覆盖旧版。查看快照会保留当前草稿。</p><div id="history"></div></section>
+</aside>
+</main>
+</body></html>

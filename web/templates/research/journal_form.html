@@ -1,0 +1,10 @@
+<form id="journal-form" method="post" action="{% url 'journal:save' question.pk %}">
+  {% csrf_token %}
+  <input type="hidden" name="ticket" value="{{ journal_ticket }}">
+  {% if journal_form %}
+    {{ journal_form.as_p }}
+    <button class="question-action" type="submit">保存思考并设为首页继续项</button>
+  {% else %}
+    <button class="question-action" type="submit">重新设为首页继续项</button>
+  {% endif %}
+</form>

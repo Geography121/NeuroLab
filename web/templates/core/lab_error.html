@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="panel">
+  <h1>暂时无法操作实验工具</h1>
+  <p role="alert">{{ reason }}</p>
+  <a href="{% url 'lab_index' %}">返回实验记录</a>
+</section>
+{% endblock %}

@@ -1,0 +1,203 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}NeuroLab｜个人神经科学学习与科研中心{% endblock %}</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --panel: #ffffff;
+      --ink: #1b2333;
+      --muted: #5d6b85;
+      --line: #e2e6f0;
+      --accent: #3b5bdb;
+      --accent-soft: #e8ecfb;
+      --planned: #6b7488;
+      --planned-bg: #eef0f4;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+      line-height: 1.65;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { width: min(1080px, 92vw); margin: 0 auto; }
+
+    .site-header { background: var(--panel); border-bottom: 1px solid var(--line); }
+    .header-inner {
+      display: flex; flex-wrap: wrap; gap: 16px;
+      align-items: flex-end; justify-content: space-between;
+      padding: 18px 0 14px;
+    }
+    .brand-name { font-size: 1.55rem; font-weight: 700; letter-spacing: .5px; color: var(--ink); }
+    .brand-name:hover { text-decoration: none; }
+    .brand-sub { margin: 2px 0 0; font-size: .9rem; color: var(--muted); }
+
+    .main-nav { display: flex; flex-wrap: wrap; gap: 6px; }
+    .header-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .search-form { display: flex; gap: 6px; }
+    .search-form input {
+      padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px;
+      background: #fbfcff; font-size: .88rem; min-width: 230px; color: var(--ink);
+    }
+    .search-form button {
+      padding: 6px 13px; border: 1px solid var(--accent); border-radius: 999px;
+      background: var(--accent); color: #fff; font-size: .86rem; cursor: pointer;
+    }
+    .search-form button:hover { background: #2f4bbf; }
+    .nav-item {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: 999px; font-size: .95rem;
+    }
+    .nav-item.is-active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .nav-item.is-active:hover { text-decoration: none; }
+    .nav-item.is-planned { color: var(--planned); background: var(--planned-bg); }
+    .badge { font-size: .72rem; padding: 1px 6px; border-radius: 999px; background: #dfe3ea; color: #55607a; }
+
+    main { padding: 26px 0 40px; }
+    h1 { font-size: 1.85rem; margin: 0 0 8px; }
+    h2 { font-size: 1.15rem; margin: 0 0 14px; }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; }
+    .panel + .panel { margin-top: 18px; }
+    .lead { margin: 0; color: var(--muted); }
+    .hint { margin: 12px 0 0; font-size: .92rem; color: var(--muted); }
+    .eyebrow { margin: 0 0 6px; font-size: .8rem; letter-spacing: .12em; color: var(--accent); }
+
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .card { background: #fbfcff; border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .card h3 { margin: 0; font-size: 1.02rem; }
+    .card p { margin: 0; font-size: .92rem; color: var(--muted); }
+    .card-meta { margin-top: 10px; font-size: .82rem; color: #8a94a8; }
+    .plain-list { margin: 0; padding-left: 20px; }
+    .plain-list li { margin-bottom: 6px; }
+    code { background: #eef1f7; padding: 1px 5px; border-radius: 5px; font-size: .9em; }
+
+    .status-tag { font-size: .75rem; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+    .status-doing { background: #e6f4ea; color: #1e7e34; }
+    .status-todo { background: #eef0f4; color: #55607a; }
+    .status-done { background: #e8ecfb; color: #2f4bbf; }
+    .progress { margin: 6px 0 0 !important; font-size: .9rem !important; color: #3f4a5f !important; }
+    .empty-state { border: 1px dashed #cfd6e4; border-radius: 12px; padding: 18px; background: #fbfcff; color: var(--muted); }
+    .empty-state p { margin: 0 0 6px; }
+    .empty-state p:last-child { margin-bottom: 0; }
+    .topic-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+    .topic-chip { display: inline-flex; align-items: baseline; gap: 8px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: #fbfcff; }
+    .topic-name { font-weight: 600; }
+    .topic-count { font-size: .8rem; color: var(--muted); }
+
+    .note-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+    .note-item { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: #fbfcff; }
+    .note-item h3 { margin: 0; font-size: 1.05rem; }
+    .note-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 6px 0 0; font-size: .84rem; color: var(--muted); }
+    .note-snippet { margin: 8px 0 0; font-size: .92rem; color: #3f4a5f; }
+    .notice {
+      margin: 0 0 16px; padding: 12px 14px; border: 1px solid var(--line);
+      border-radius: 10px; background: #fbfcff; color: #3f4a5f; font-size: .92rem;
+    }
+    .notice-info { border-color: #c9d6f5; background: #f1f5ff; }
+    .notice-success { border-color: #bfe0c8; background: #f0faf2; color: #245c35; }
+    .notice-warning { border-color: #ecd9a8; background: #fff9e8; color: #6b5420; }
+    .notice-error { border-color: #edc2c2; background: #fff2f2; color: #7a2e2e; }
+    .notice p { margin: 0; }
+    .notice-error-text { color: #7a2e2e; }
+    .run-table td code { word-break: break-all; }
+    .run-figure { margin: 16px 0 0; }
+    .run-figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+    .run-figure figcaption { margin-top: 8px; font-size: .85rem; color: var(--muted); }
+    .hash { font-family: "Consolas", monospace; font-size: .8rem; word-break: break-all; color: #3f4a5f; }
+    .code-block {
+      margin: 10px 0 0; padding: 12px 14px; background: #f4f6fb; border: 1px solid var(--line);
+      border-radius: 10px; font-family: "Consolas", monospace; font-size: .84rem;
+      white-space: pre-wrap; word-break: break-all;
+    }
+    .metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 14px; }
+    .metric { background: #fbfcff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+    .metric-label { margin: 0; font-size: .8rem; color: var(--muted); }
+    .metric-value { margin: 4px 0 0; font-size: 1.25rem; font-weight: 700; color: var(--ink); }
+    .metric-value small { font-size: .8rem; font-weight: 400; color: var(--muted); }
+    .muted { color: var(--muted); }
+    .paper-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+    .paper-item { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: #fbfcff; }
+    .paper-item h3 { margin: 0; font-size: 1.05rem; }
+    .paper-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 6px 0 0; font-size: .84rem; color: var(--muted); }
+    .paper-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 16px; }
+    .paper-actions form { margin: 0; }
+    .button {
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px;
+      border: 1px solid var(--accent); border-radius: 999px; background: var(--accent);
+      color: #fff; font-size: .9rem; cursor: pointer;
+    }
+    .button:hover { background: #2f4bbf; text-decoration: none; }
+    .meta-table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+    .meta-table th, .meta-table td {
+      border-top: 1px solid var(--line); padding: 9px 8px; text-align: left;
+      vertical-align: top; font-size: .93rem;
+    }
+    .meta-table th { width: 9em; color: var(--muted); font-weight: 600; }
+    .meta-table td { word-break: break-word; }
+    .note-body {
+      margin: 16px 0 0; padding: 18px; background: #fbfcff; border: 1px solid var(--line);
+      border-radius: 12px; white-space: pre-wrap; word-break: break-word; overflow-x: auto;
+      font-family: "Consolas", "Microsoft YaHei", monospace; font-size: .92rem; line-height: 1.8;
+    }
+    .search-summary { margin: 0 0 14px; font-size: .92rem; color: var(--muted); }
+    .pagination { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 16px; font-size: .9rem; }
+
+    .site-footer { background: var(--panel); border-top: 1px solid var(--line); padding: 16px 0 20px; font-size: .85rem; color: var(--muted); }
+    .site-footer p { margin: 2px 0; }
+  </style>
+  <link rel="stylesheet" href="{% static 'core/workbench.css' %}">
+  <script defer src="{% static 'core/resume.js' %}"></script>
+  {% block extra_head %}{% endblock %}
+  <link rel="stylesheet" href="{% static 'core/navigation.css' %}">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div class="brand">
+        <a class="brand-name" href="{% url 'home' %}" aria-label="NeuroLab 首页">
+          <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M18 35C2 35 0 18 10 11Q17 6 18 2V35ZM14 30C6 26 6 19 14 14ZM22 5C38 5 40 22 30 29Q23 34 22 38V5ZM26 10C34 14 34 21 26 26Z"/>
+            <circle cx="7" cy="7" r="3" fill="#c34a24" stroke="none"/>
+          </svg>NeuroLab</a>
+        <p class="brand-sub">个人神经科学学习与科研中心</p>
+      </div>
+      <nav class="main-nav" aria-label="主导航">
+        {% with page=request.resolver_match.url_name %}
+        <a class="nav-item" href="{% url 'home' %}"{% if page == 'home' %} aria-current="page"{% endif %}>首页</a>
+        <a class="nav-item" href="{% url 'courses' %}"{% if page == 'courses' %} aria-current="page"{% endif %}>课程</a>
+        <a class="nav-item" href="{% url 'atlas' %}"{% if page == 'atlas' %} aria-current="page"{% endif %}>脑图谱</a>
+        <a class="nav-item" href="{% url 'scope' %}"{% if page == 'scope' or page == 'lif_grid' or page == 'lab_index' or page == 'lab_run_detail' or page == 'trial_detail' or page == 'compare' or request.resolver_match.namespace == 'links' %} aria-current="page"{% endif %}>模拟实验</a>
+        <a class="nav-item" href="{% url 'notes_list' %}"{% if page == 'notes_list' or page == 'note_detail' %} aria-current="page"{% endif %}>知识笔记</a>
+        <a class="nav-item" href="{% url 'papers_list' %}"{% if page == 'papers_list' or page == 'paper_detail' %} aria-current="page"{% endif %}>文献库</a>
+        {% if research_enabled %}<a class="nav-item" href="{% url 'research:index' %}"{% if request.resolver_match.namespace == 'research' or request.resolver_match.namespace == 'journal' %} aria-current="page"{% endif %}>研究问题</a>{% endif %}
+        {% endwith %}
+      </nav>
+      <div class="desk-tools">
+        <a href="{% url 'home' %}#bench">工作台</a>
+        
+        <a href="{% url 'admin:index' %}">管理资料</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap" id="main-content" tabindex="-1">
+    {% if activity_topic or activity_tool %}{% include "research/activity_bar.html" %}{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>NeuroLab　 /　 个人神经科学学习与科研中心　 ·　 {% if request.resolver_match.url_name == 'home' and not research_enabled %}研究模块规划中{% else %}仅本机访问{% endif %}</p>
+    </div>
+  </footer>
+</body>
+</html>

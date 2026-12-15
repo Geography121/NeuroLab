@@ -1,0 +1,16 @@
+<details id="personal-help" class="experiment-help">
+  <summary>如何修改个人 Python 副本？</summary>
+  <p>打开个人编辑器，在网页里修改副本。关闭标签页后编辑器仍在运行，保存修改后可回到实验记录页停止它。</p>
+  <p>如需单独练习命令行操作，在项目根目录打开 PowerShell，新建一个独立的练习副本。</p>
+  <pre class="code-block">$python = ".\.venv-lab\Scripts\python.exe"
+$book = &amp; $python -B -m lab.personal new
+$book
+notepad.exe ".\.verify-neurolab\$book\draft\notebook.py"</pre>
+  <p>记下副本编号。用文本编辑器打开个人副本，把 <code>applied_na = requested_na</code> 改为 <code>applied_na = requested_na * 0.8</code>。保存后在同一终端运行。只运行自己信任的代码。</p>
+  <pre class="code-block">&amp; $python -B -m lab.personal run $book
+&amp; $python -B -m lab.personal list $book
+$version = Read-Host "输入要复核的运行标识"
+&amp; $python -B -m lab.personal show $book $version</pre>
+  <p>默认参数下，实际施加的电流从 0.5 变为 0.4 nA，1 秒内的放电次数从 63 降为 33。show 只读取已保存的版本。</p>
+  <p class="hint">副本保存在项目内的 .verify-neurolab 文件夹，不计入标准实验。版本核对和恢复步骤见 docs/V4_PERSONAL.md。</p>
+</details>

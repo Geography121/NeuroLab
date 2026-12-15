@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}研究日历｜NeuroLab{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'core/calendar.css' %}">{% endblock %}
+{% block content %}
+<div class="daybook">
+<header><a href="{% url 'research:index' %}">← 研究问题</a><a href="{% url 'research:ask' %}">＋ 提出问题</a></header>
+<h1>研究日历</h1>
+<p>按北京时间回看所有问题。选择日期不会改变首页继续项。</p>
+<div class="day-layout">
+<aside>
+<header><strong>{{ day|date:"Y 年 n 月" }}</strong><a href="{% url 'research:calendar' %}">最近记录</a></header>
+<div class="month-grid">
+{% for w in "一二三四五六日" %}<small>{{ w }}</small>{% endfor %}
+{% for cell in grid %}
+{% if cell.count %}<a href="?day={{ cell.day|date:'Y-m-d' }}" aria-label="{{ cell.day|date:'n月j日' }}，{{ cell.count }} 条记录"{% if cell.day == day %} aria-current="date"{% endif %}>{{ cell.day.day }}</a>
+{% else %}<span{% if cell.day == day %} aria-current="date"{% endif %}>{{ cell.day.day }}</span>{% endif %}
+{% endfor %}
+</div>
+<p>带圆点的日期有记录 · 累计 {{ days }} 天</p>
+<form method="get"><label for="choose-day">跳到指定日期</label>
+<div><input id="choose-day" type="date" name="day" required min="1000-01-01" max="9999-12-31" value="{{ day|date:'Y-m-d' }}"><button>查看</button></div></form>
+</aside>
+<section id="day-log">
+<header><h2>{{ day|date:"Y年n月j日" }}</h2>
+<nav>{% if previous %}<a href="?day={{ previous|date:'Y-m-d' }}">← 上个记录日</a>{% endif %}
+{% if following %}<a href="?day={{ following|date:'Y-m-d' }}">下个记录日 →</a>{% endif %}</nav></header>
+<div class="day-stats"><span>新问题 <b>{{ questions }}</b></span><span>我的思考 <b>{{ entries }}</b></span><span>实验归属更新 <b>{{ records }}</b></span></div>
+{% for event in events %}
+<article class="{% if event.entry %}day-thought{% elif event.record %}day-run{% else %}day-question{% endif %}">
+<small>{{ event.at|date:"H:i" }}　{% if event.entry %}我的原话{% elif event.record %}实验归属更新 · {{ event.record.link.get_kind_display }}{% elif event.node.parent_id %}提出子问题{% else %}提出独立问题{% endif %}</small>
+<h3><a href="{% url 'research:detail' event.node.pk %}">{{ event.node.title }} →</a></h3>
+{% if event.entry %}
+<p>{{ event.entry.thought }}</p>
+<a class="day-review" href="{% url 'research:detail' event.node.pk %}#review-{{ event.entry.pk }}">从这条思考开始回顾 →</a>
+{% if event.entry.next_step %}<div class="day-next"><strong>当时写下的下一步</strong><p>{{ event.entry.next_step }}</p></div>{% endif %}
+{% elif event.record %}
+{% with r=event.record %}
+{% if r.summary %}<p>{{ r.summary.current_na|floatformat:3 }} nA · {{ r.summary.duration_ms|floatformat:"-2" }} ms · {{ r.summary.spike_count }} 次放电</p>{% endif %}
+{% if r.href %}<a href="{{ r.href }}">核对实验原件 →</a>{% else %}原件暂不可用{% endif %} <code>{{ r.link.record_id }}</code>
+{% endwith %}
+{% endif %}
+</article>
+{% empty %}
+<article><h3>{% if days %}这一天没有研究记录{% else %}从一个想弄明白的问题开始{% endif %}</h3>
+<p>提出问题、写下思考或关联实验后，就能在对应日期找回它们。</p>
+<a href="{% url 'home' %}#observe-20">先观察 20 毫秒的膜电位 →</a></article>
+{% endfor %}
+<p class="hint">实验按当前归属最近一次更新的日期显示，运行时间请查看原件。自由浏览不计入日历。</p>
+</section>
+</div>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+#observe {
+  display: grid;
+  grid-template-columns: minmax(0, 10fr) minmax(0, 13fr);
+  align-items: center;
+  gap: clamp(1.25rem, 4vw, 4rem);
+  margin: 1rem 0 2.5rem;
+  color: #143e40;
+  scroll-margin-top: 5rem;
+}
+#observe .obs-copy > strong { color: #126e65; font-size: .85rem; letter-spacing: .08em; }
+#observe h2 { margin: .8rem 0; font-size: clamp(1.55rem, 2.5vw, 2.2rem); line-height: 1.38; }
+#observe p { color: #455e62; line-height: 1.8; max-width: 27em; margin: 0 0 1.25rem; }
+#observe .obs-links, #observe .obs-result, #observe .obs-controls:not([hidden]) {
+  display: flex; align-items: center; flex-wrap: wrap; gap: .65rem 1rem;
+}
+#observe .obs-links a { font-size: .91rem; color: #09655c; text-decoration: underline; text-underline-offset: .28em; }
+#observe #observe-ask { padding: .65rem .9rem; background: #116961; color: white; border-radius: .35rem; text-decoration: none; }
+#observe a:hover { opacity: .82; }
+#observe .obs-panel {
+  padding: 1.2rem clamp(1rem, 2vw, 1.75rem);
+  border-radius: .8rem; background: #103b3a; color: #eafaf6;
+  font-size: .88rem; font-variant-numeric: tabular-nums;
+}
+#observe .obs-controls:not([hidden]) { gap: .32rem; }
+#observe .obs-controls span { margin-right: auto; }
+#observe button {
+  font: inherit; font-size: .85rem; border: 1px solid #709b95; border-radius: .3rem;
+  background: transparent; color: inherit; padding: .42rem .6rem; cursor: pointer;
+}
+#observe button:hover { background: #285955; }
+#observe button[aria-pressed=true] { background: #c2f5e7; color: #0c3c38; font-weight: 700; }
+#observe button:focus-visible { outline: 2px solid #ffc785; outline-offset: 2px; }
+#observe .obs-plot {
+  position: relative; margin: 2rem .1rem 2.15rem 2.3rem; height: 7rem;
+  color: #c4dfda; font-size: .78rem; border-bottom: 1px solid #88aaa3;
+  background: linear-gradient(#ffffff16 1px, transparent 1px) 0 0 / 100% 25%,
+              linear-gradient(90deg,#ffffff16 1px,transparent 1px) 0 0 / 10% 100%;
+}
+#observe .obs-plot > span { position: absolute; right: calc(100% + .5rem); transform: translateY(-50%); }
+#observe .obs-plot > span:nth-child(2) { top: 100%; }
+#observe svg { width: 100%; height: 100%; display: block; overflow: visible; }
+#observe path { vector-effect: non-scaling-stroke; }
+#observe .obs-plot div { display: flex; justify-content: space-between; margin-top: .25rem; }
+#observe .obs-plot div span:nth-child(2) { position: absolute; left: 50%; transform: translateX(-50%); }
+#observe .obs-key, #observe small { color: #bfdbd6; font-size: .79rem; line-height: 1.55; }
+#observe .obs-result { border-top: 1px solid #ffffff38; margin: .7rem 0 .35rem; padding-top: .55rem; justify-content: space-between; }
+#observe .obs-result strong { color: #ffc785; font-size: 1.25rem; }
+@media (max-width: 48rem) {
+  #observe { grid-template-columns: minmax(0, 1fr); }
+  #observe p { max-width: none; }
+  #observe button { padding-inline: .38rem; }
+}

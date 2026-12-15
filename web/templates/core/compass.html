@@ -1,0 +1,32 @@
+{% load static %}
+<link rel="stylesheet" href="{% static 'core/compass.css' %}">
+<script type="module" src="{% static 'core/compass.js' %}"></script>
+<section id="map" aria-label="神经科学知识地图" {% if reader %}data-reader{% endif %}>
+  <div class="cm-head">
+    <div>{% if reader %}<h2>基础阅读</h2>{% else %}<h1>神经科学探索地图</h1>{% endif %}
+    <p>任选一个概念，读笔记、查文献或动手实验。选「找联系」可把两个概念连起来。</p></div>
+    <nav>{% if reader %}<a href="#course-path">数学与建模 ↓</a>　<a href="#catalog">我的课程 ↓</a>{% else %}<a href="#explore-hearing">动手探索 ↓</a>　<a href="#bench">分析数据 ↓</a>{% endif %}</nav>
+  </div>
+  <div class="cm-body">
+    <div class="cm-board">
+      <div class="cm-tools"><strong>任选起点</strong><button type="button" id="cm-view" aria-pressed="false">关系图</button><button type="button" id="cm-pair" aria-pressed="false">找联系</button></div>
+      <div id="cm-groups"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+      <small class="cm-key">亮色表示当前概念，描边表示相关概念。连线表示知识联系。</small>
+      <noscript><a href="{% url 'scope' %}">观察一次放电</a>　<a href="{% url 'atlas' %}">探索脑结构</a></noscript>
+    </div>
+    <div class="cm-read" id="cm-read">
+      <div id="cm-route"></div>
+      <article aria-live="polite" id="cm-page"></article>
+      <div class="cm-actions"><a id="cm-tool"></a>
+      {% if research_enabled %}<a href="{% url 'research:ask' %}" id="cm-ask">从这里提问</a>{% endif %}
+      <button id="cm-pin" type="button">加入书签</button></div>
+      <details class="cm-library" {% if reader %}open{% endif %}>
+        <summary>在我的资料里继续读</summary>
+        <a id="cm-notes" target="_blank" rel="noopener"></a>　<a id="cm-papers" target="_blank" rel="noopener"></a>
+        <small>在新标签页搜索本地资料。文献按英文词检索，未收录时可能为空。</small>
+      </details>
+      <a class="cm-top" href="#map">回到地图选概念 ↑</a>
+    </div>
+  </div>
+  <div class="cm-saved"><strong>我的书签</strong> <span id="cm-saved"></span> <small>仅在此浏览器保存所选概念或连读位置</small></div>
+</section>

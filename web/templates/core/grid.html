@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}电流与观察时长｜NeuroLab{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'core/grid.css' %}">
+<script type="module" src="{% static 'core/grid.js' %}"></script>
+{% endblock %}
+{% block content %}
+<div id="grid-study">
+<nav class="experiment-nav"><a href="{% url 'scope' %}">单神经元演示</a><a href="{% url 'lab_index' %}">实验记录</a><a href="{% url 'lif_grid' %}" aria-current="page">电流与时长</a></nav>
+<a href="{% url 'home' %}#signal">回到动作电位与相关概念</a>
+<h1>没有放电，是电流太弱，还是等得不够久？</h1>
+<p>每一格都是从 −70 mV 出发的一次恒流模拟。横向延长观察时间，纵向改变电流，格内数字是放电次数。</p>
+<div class="grid-layout">
+<section class="panel">
+<h2>选择电流与观察窗</h2>
+<div class="grid-map">
+<b>pA</b>{% for ms in durations %}<b>{{ ms }}</b>{% endfor %}
+{% for pa, row in rows %}
+<b>{{ pa }}</b>
+{% for c in row %}
+<a id="g-{{ pa }}-{{ c.ms }}" href="?pa={{ pa }}&amp;ms={{ c.ms }}" class="{% if c.count %}fired{% elif c.first %}later{% else %}silent{% endif %}" aria-label="{{ pa }} pA，{{ c.ms }} ms，{{ c.count }} 次"{% if c == selected %} aria-current="true"{% endif %}>{{ c.count }}</a>
+{% endfor %}
+{% endfor %}
+</div>
+<p class="grid-unit">可用方向键切换　·　观察时长 (ms) →</p>
+<div class="grid-key"><span class="silent">无法越阈</span><span class="later">窗外才放电</span><span class="fired">窗内放电</span></div>
+<div id="grid-tools" hidden>
+<button id="grid-pin">固定当前格做对照</button>
+<button id="grid-clear" hidden>取消对照</button>
+<div id="grid-reference" aria-live="polite" hidden>
+<strong id="grid-verdict"></strong>
+<div id="grid-a"></div>
+<div id="grid-b"></div>
+<small id="grid-axis"></small>
+<p id="grid-common"></p>
+<small>选好两格后，提问可保留整组对照。直接打开实验只预览当前格。</small>
+</div>
+</div>
+</section>
+<section class="grid-scope" aria-live="polite">
+<div id="grid-input">{{ selected.pa }} pA · {{ selected.ms }} ms</div>
+<h2 id="grid-answer">窗内放电 {{ selected.count }} 次</h2>
+<div id="grid-graph" hidden>
+<span>−55 mV　阈值</span>
+<svg viewBox="0 0 640 150" preserveAspectRatio="none" aria-hidden="true">
+<path d="M0 0H640" stroke="#ffbf79" stroke-dasharray="6 5"/>
+<path id="grid-trace" fill="none" stroke="#7eead9" stroke-width="2" vector-effect="non-scaling-stroke"/>
+</svg>
+<div><span>−70 mV</span><span id="grid-end"></span></div>
+</div>
+<p id="grid-why"></p>
+<div class="grid-metrics"><div>窗口计数率<b id="grid-rate"></b></div><div>解析稳态<b id="grid-steady">{{ selected.steady|floatformat:2 }} Hz</b></div></div>
+{% if research_enabled %}<a id="grid-ask"{% if scan_enabled %} data-scan-enabled{% endif %} href="{% url 'research:ask' %}?kind=grid&amp;pa={{ selected.pa }}&amp;ms={{ selected.ms }}">从这一格提问 →</a>{% endif %}
+<form id="grid-experiment" method="post" action="{% url 'lab_control' %}">
+{% csrf_token %}
+<input type="hidden" name="preset" value="{{ selected.pa }}-{{ selected.ms }}">
+<button name="action" value="start">用当前参数打开标准实验 →</button>
+<small>只预览，不保存。想把结果关联到新问题，可先提问。</small>
+</form>
+</section>
+</div>
+<section class="panel grid-guide">
+<h2>试着只改变一个条件</h2>
+<p><a href="?pa=400&amp;ms=100&amp;ref=400-20">第一次放电错过了多久？</a>　<a href="?pa=400&amp;ms=100&amp;ref=600-100">哪一格先到阈值？</a>　<a href="?pa=375&amp;ms=20&amp;ref=400-20">两种零放电</a></p>
+<p>固定 20 ms，先比较 <a href="?pa=375&amp;ms=20">375 pA</a> 和 <a href="?pa=400&amp;ms=20">400 pA</a>。再把后者延长到 <a href="?pa=400&amp;ms=100">100 ms</a>。哪一次零放电能靠等待改变？</p>
+<details><summary>为什么两种频率会不一样？</summary>
+<p>窗口计数率是窗内次数除以秒数。第一次放电前无需经历复位后的 2 ms 不应期，最后一个间隔也可能只观察到一部分。因此短窗计数率可能高于或低于长期频率。</p>
+<p>在这个 LIF 模型中，膜时间常数为 10 ms，膜电阻为 40 MΩ。恒流 I 以 pA 计，首次到阈前 V(t) = −70 + 0.04 I (1 − exp(−t/10)) mV。电流超过 375 pA 时，首次等待 T = −10 ln(1 − 375/I) ms，稳态频率为 1000/(T + 2) Hz。否则稳态频率为零。</p>
+</details>
+<p class="hint">解析模型演示，不生成实验记录。竖直复位线表示模型状态变化，不能据此推断真实动作电位的形状。<a href="{% url 'scope' %}#lif-entry">查看模型与参考资料 →</a></p>
+</section>
+{{ points|json_script:"grid-data" }}
+{{ traces|json_script:"grid-traces" }}
+</div>
+{% endblock %}

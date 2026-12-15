@@ -1,0 +1,39 @@
+/* 保留三视图的空间，按需展开证据与出处。 */
+#fieldnote:not([hidden]) {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px 24px;
+  border-radius: 0 12px 12px 0;
+}
+#fieldnote h2 { margin-bottom: 3px; }
+.atlas-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.atlas-actions button { font: inherit; }
+#compareSlice {
+  background: var(--ink);
+  color: white;
+  font-size: 14px;
+  border: 1px solid var(--ink);
+  border-radius: 20px;
+  padding: 6px 15px;
+  cursor: pointer;
+}
+#compareSlice:hover { background: #274f74; }
+#evidence { grid-column: 1 / -1; border-top: 1px solid #dcd4c9; }
+#evidence summary {
+  cursor: pointer;
+  padding-top: 9px;
+  color: var(--ink);
+  font-weight: 600;
+}
+.atlas-evidence {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 32px;
+  margin: 10px 0;
+}
+#fieldnote .atlas-citation { font-size: 13px; color: #4b5662; }
+#anatomySource { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 780px) {
+  #fieldnote:not([hidden]), .atlas-evidence { grid-template-columns: 1fr; }
+  .atlas-actions button, #returnPoint, #compareSlice { padding-inline: 10px; }
+}
+#ask-atlas{color:#85ecd6;text-underline-offset:4px}

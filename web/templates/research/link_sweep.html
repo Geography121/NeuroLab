@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}参数扫描｜NeuroLab{% endblock %}
+{% block content %}
+<section class="panel">
+  <a href="{% url 'lab_index' %}">返回实验记录</a>
+  <h1>隔离试运行 · 参数扫描</h1>
+  <p>扫描编号 <code>{{ record_id }}</code></p>
+  {% include "research/link_form.html" %}
+  <p>每行是一个扫描点的汇总，不包含完整电位轨迹。</p>
+  <table class="meta-table">
+    <thead><tr><th>电流（nA）</th><th>放电次数</th></tr></thead>
+    <tbody>
+      {% for point in points %}<tr><td>{{ point.current_na }}</td><td>{{ point.spike_count }}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

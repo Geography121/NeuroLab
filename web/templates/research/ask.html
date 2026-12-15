@@ -1,0 +1,18 @@
+{% if research_enabled %}
+{% load static %}
+<form action="{% url 'research:ask' %}" method="get" class="panel search-form" id="ask-source">
+  {% if run_id %}
+    <input type="hidden" name="kind" value="run">
+    <input type="hidden" name="run_id" value="{{ run_id }}">
+    <button type="submit">从这次运行提问</button>
+  {% else %}
+    <input type="hidden" name="kind" value="scope">
+    <input type="hidden" name="pa">
+    <input type="hidden" name="sample">
+    <input type="hidden" name="ref">
+    <button type="submit" disabled>从当前曲线提问</button>
+    <script defer src="{% static 'core/research-source.js' %}"></script>
+  {% endif %}
+  <a href="{% url 'research:index' %}">研究问题</a>
+</form>
+{% endif %}

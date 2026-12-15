@@ -1,0 +1,6 @@
+# A6 起：独立科学计算环境（.venv-lab）的直接依赖
+# 只用于实验（marimo / NumPy / Matplotlib），不要装进网站用的 .venv（见 docs/DECISIONS.md D36）
+# 安装：.venv-lab\Scripts\python.exe -m pip install -r requirements-lab.txt
+marimo==0.25.2
+numpy==2.5.4
+matplotlib==3.11.2

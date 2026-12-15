@@ -1,0 +1,15 @@
+{% load static %}
+<aside class="hint" aria-label="浏览归属" id="activity-context"
+       data-topic="{{ activity_topic.pk }}" data-ticket="{{ activity_ticket }}"
+       data-endpoint="{% url 'activity:record' %}">
+  {% if activity_topic %}
+    {% csrf_token %}
+    当前问题 · <a href="{% url 'research:detail' activity_topic.pk %}">{{ activity_topic.title }}</a>
+    · <a data-free href="{% if activity_tool %}{{ request.path }}{% else %}/{% endif %}">切换到自由探索</a>
+    <span role="status"></span>
+    <noscript>未启用脚本，切换工具将进入自由探索，不记录活动。</noscript>
+    <script defer src="{% static 'core/activity.js' %}"></script>
+  {% else %}
+    自由探索 · 不记录活动
+  {% endif %}
+</aside>

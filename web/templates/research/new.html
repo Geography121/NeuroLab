@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}提出问题｜NeuroLab{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'core/research.css' %}">{% endblock %}
+{% block content %}
+<section class="panel question-compose">
+  <a href="{% url 'research:index' %}">← 研究问题</a>
+  <h1>提出问题</h1>
+  {% include "research/source.html" %}
+  <details><summary>还不确定怎么问？从刚看到的差异开始</summary>
+  <p>用自己的话写下观察。再选一个想改变的条件，想想什么结果会让你改变看法。</p>
+  <p>比如，同一批线索下，提高做决定的门槛，错误会减少吗？如果只是更多试次来不及回答，能说判断变准了吗？</p>
+  <a href="{% url 'home' %}#map" target="_blank" rel="noopener">另开知识地图找思路 ↗</a></details>
+  <section hidden id="idea"></section>
+  <script type="module" src="{% static 'core/idea.js' %}"></script>
+  <form method="post" action="{% url 'research:ask' %}">
+    {% csrf_token %}
+    <input type="hidden" name="ticket" value="{{ ticket }}">
+    {{ form.as_p }}
+    <button class="question-action" type="submit">保存问题</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% load static %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'core/library.css' %}">{% endblock %}
+
+{% block title %}文献｜NeuroLab{% endblock %}
+
+{% block content %}
+<div class="library">
+<section class="panel">
+  <p class="folio"><i></i>Zotero · 本地只读缓存</p>
+  <h1>文献库</h1>
+  <form class="search-form" action="{% url 'papers_list' %}" method="get" role="search" aria-label="文献库">
+    <input type="search" name="q" value="{{ query }}" placeholder="搜索标题、作者或 DOI" aria-label="搜索文献">
+    <button type="submit">搜索文献</button>
+    {% if query %}<a href="{% url 'papers_list' %}">清除</a>{% endif %}
+  </form>
+  <div class="paper-actions">
+    <form action="{% url 'papers_sync' %}{{ list_suffix }}" method="post">
+      {% csrf_token %}
+      <button class="button" type="submit">从 Zotero 刷新缓存</button>
+    </form>
+    {% if cache_trusted and probe.ok %}
+    <span class="hint">已连接 Zotero</span>
+    {% endif %}
+    {% if cache_trusted and cache_state.synced_at %}<span class="hint">最近同步 {{ cache_state.synced_at|date:"Y-m-d H:i" }}</span>{% endif %}
+  </div>
+
+  {% if messages %}
+    {% for message in messages %}
+    <div class="notice {% if message.tags == 'error' %}notice-error{% elif message.tags == 'success' %}notice-success{% else %}notice-info{% endif %}">
+      <p>{{ message }}</p>
+    </div>
+    {% endfor %}
+  {% endif %}
+
+  {% if cache_notice %}
+  <div class="notice {% if probe.ok %}notice-info{% else %}notice-warning{% endif %}">
+    <p>{{ cache_notice }}</p>
+  </div>
+  {% endif %}
+
+  <p class="hint">只搜索本机保存的文献资料。PDF 与批注请在 Zotero 查看，刷新不会写回 Zotero。</p>
+  {% if query %}<p class="hint"><a href="{% url 'notes_list' %}?q={{ query|urlencode }}">用同一关键词查笔记 →</a></p>{% endif %}
+</section>
+
+<section class="panel">
+  {% if cache_trusted %}<p class="search-summary">{% if query %}「{{ query }}」匹配 {{ total }} 条文献{% else %}共 {{ total }} 条文献{% endif %}</p>{% endif %}
+  {% if page_obj.object_list %}
+  <ul class="paper-list">
+    {% for item in page_obj.object_list %}
+    <li class="paper-item" id="paper-{{ item.item_key }}">
+      <h2><a href="{% url 'paper_detail' item.item_key %}{{ list_suffix }}">{{ item.title }}</a></h2>
+      <p class="paper-meta">
+        <span>{{ item.type_label }}</span>
+        {% if item.creators %}<span>{{ item.creators }}</span>{% endif %}
+        {% if item.year %}<span>{{ item.year }}</span>{% endif %}
+        <span>条目 {{ item.item_key }}</span>
+      </p>
+      {% if item.doi %}
+      <p class="paper-meta"><span>DOI：
+        {% if item.doi_url %}<a href="{{ item.doi_url }}" target="_blank" rel="noopener noreferrer">{{ item.doi }}</a>{% else %}{{ item.doi }}{% endif %}
+      </span></p>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="empty-state">
+    {% if not cache_trusted %}
+    <p>当前没有可显示的文献缓存。</p>
+    <p>请确认 Zotero 已启动并勾选「允许其他应用程序与本机 Zotero 通信」，然后点击上面的刷新按钮。</p>
+    {% elif query %}
+    <p>没有找到匹配的文献。试试作者姓氏或标题片段，也可以<a href="{% url 'papers_list' %}">查看全部文献</a>。</p>
+    {% else %}
+    <p>Zotero 中没有可显示的顶层文献，或缓存还是空的。</p>
+    <p>在 Zotero 中加入文献后，点击上面的刷新按钮。</p>
+    {% endif %}
+  </div>
+  <section class="reading-guide">
+    <h2>站内也能读</h2>
+    <p>先从课程了解概念，再用英文关键词查文献。中文搜索可能匹配不到英文题名。</p>
+    <nav class="reading-links" aria-label="站内课程">
+      <a href="{% url 'home' %}#signal">动作电位 · action potential</a>
+      <a href="{% url 'home' %}#synapse">突触传递 · synaptic transmission</a>
+      <a href="{% url 'home' %}#plasticity">突触可塑性 · synaptic plasticity</a>
+      <a href="{% url 'notes_list' %}">浏览全部笔记</a>
+    </nav>
+  </section>
+  {% endif %}
+
+  {% if page_obj.has_other_pages %}
+  <nav class="pagination" aria-label="分页">
+    {% if page_obj.has_previous %}
+    <a href="?{% if query %}q={{ query|urlencode }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">上一页</a>
+    {% endif %}
+    <span>第 {{ page_obj.number }} / {{ page_obj.paginator.num_pages }} 页</span>
+    {% if page_obj.has_next %}
+    <a href="?{% if query %}q={{ query|urlencode }}&amp;{% endif %}page={{ page_obj.next_page_number }}">下一页</a>
+    {% endif %}
+  </nav>
+  {% endif %}
+</section>
+</div>
+{% endblock %}

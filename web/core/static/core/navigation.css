@@ -1,0 +1,35 @@
+/* 各栏目共用同一行导航，短视口留出阅读空间。 */
+.site-header { position:sticky; top:0; z-index:4; background:#f8f7f2; }
+html { scroll-padding-top:86px; }
+.site-header .header-inner { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:1rem; padding:13px 0; }
+.site-header .brand-name { display:flex; }
+.site-header .main-nav { justify-content:center; gap:3px; }
+.main-nav a.nav-item { display:inline-flex; justify-content:center; align-items:center; color:#294853; font-size:15px; padding:9px 12px; line-height:1.45; border-radius:7px; white-space:nowrap; }
+.main-nav a.nav-item:hover { background:#e9efec; color:#064e47; text-decoration:none; }
+.main-nav a.nav-item[aria-current] { background:#dcece6; color:#094e48; font-weight:700; box-shadow:inset 0 -3px #167066; }
+.site-header a:focus-visible { outline:3px solid #a34b1d; outline-offset:2px; }
+.site-header .desk-tools { gap:12px; }
+.site-header .desk-tools a { padding-left:12px; }
+@media(max-width:1100px) {
+  .site-header .desk-tools span { display:none; }
+  .main-nav a.nav-item { padding:9px 8px; }
+}
+@media(max-width:940px) {
+  .site-header .header-inner { grid-template-columns:1fr auto; gap:7px; padding:8px 0; }
+  .site-header .brand-name { font-size:22px; width:fit-content; }
+  .site-header .brand-name svg { width:30px; height:30px; }
+  .site-header .desk-tools { grid-area:1/2; }
+  .site-header .desk-tools a { padding:0; border:none; }
+  .site-header .main-nav { grid-column:1/-1; justify-content:flex-start; }
+  html { scroll-padding-top:116px; }
+}
+@media(max-width:640px) {
+  .site-header .main-nav { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .site-header .main-nav:has(:last-child:nth-child(6)) { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .main-nav a.nav-item { padding:7px 0; font-size:14px; }
+  html { scroll-padding-top:146px; }
+}
+@media(max-height:600px) {
+  .site-header { position:static; }
+  html { scroll-padding-top:8px; }
+}

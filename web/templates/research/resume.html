@@ -1,0 +1,47 @@
+{% if resume_node %}
+<section class="resume-research" aria-label="继续研究">
+ <div class="resume-page">
+  <div class="resume-label">继续研究　 /　{% if resume_node.parent_id %}分支问题{% else %}独立问题{% endif %}</div>
+  <h2><a id="resume-question" href="{% url 'research:detail' resume_node.pk %}">{{ resume_node.title }} →</a></h2>
+  {% if resume_entry %}
+    <time datetime="{{ resume_entry.created_at|date:'c' }}">{{ resume_entry.created_at|date:"Y年n月j日 H:i" }}　我的思考</time>
+    <p>{{ resume_entry.thought|truncatechars:220 }}</p>
+    {% if resume_entry.next_step %}<p class="resume-next"><strong>下次继续　</strong>{{ resume_entry.next_step }}</p>{% endif %}
+  {% else %}
+    <p>已选为继续位置。还没有写下个人记录。</p>
+  {% endif %}
+  {% if resume_pair %}
+  {% if resume_node.source.scan %}
+    {% include "research/scan.html" with source=resume_node.source source_url=resume_source only %}
+  {% endif %}
+  <section id="resume-pair" aria-label="双格实验进展">
+    <div class="resume-cells">
+      {% include "research/grid_card.html" with label="当前格" point=resume_node.source run=resume_matches.current question=resume_node only %}
+      {% include "research/grid_card.html" with label="参考格" point=resume_pair run=resume_matches.reference question=resume_node only %}
+    </div>
+    {% if resume_matches.current and resume_matches.reference %}
+      <a id="resume-compare" href="{% url 'compare' %}?a={{ resume_matches.current.link.record_id }}&amp;b={{ resume_matches.reference.link.record_id }}">对比两格实验原件 →</a>
+    {% else %}
+      <a href="{% url 'research:detail' resume_node.pk %}#question-experiment">回到问题做实验 →</a>
+    {% endif %}
+  </section>
+  {% endif %}
+ </div>
+ <aside class="resume-evidence" aria-label="问题与证据">
+  <strong>回到证据</strong>
+  {% url 'research:calendar' as calendar_url %}
+  {% if calendar_url %}<a href="{{ calendar_url }}">打开研究日历 →</a>{% endif %}
+  {% if resume_source %}<a href="{{ resume_source }}">查看提问时的来源 ↗</a>{% endif %}
+  {% for row in resume_runs %}
+    {% if row.href %}<a href="{{ row.href }}">{% if row.summary %}{{ row.summary.current_na|floatformat:3 }} nA · {{ row.summary.duration_ms|floatformat:"-2" }} ms · {{ row.summary.spike_count }} 次放电{% else %}{{ row.link.get_kind_display }}{% endif %} →<small>{{ row.link.record_id }}</small></a>
+    {% else %}<p>原件暂不可用<small>{{ row.link.record_id }}</small></p>{% endif %}
+  {% empty %}<p>还没有关联实验。</p>{% endfor %}
+  <a href="{% url 'research:detail' resume_node.pk %}#journal">写下新思考 →</a>
+ </aside>
+</section>
+{% elif open_questions %}
+<nav class="recent-questions" aria-label="最近提出的问题">
+  <strong>最近提问</strong>
+  {% for node in open_questions %}<a href="{% url 'research:detail' node.pk %}">{{ node.title|truncatechars:24 }}</a>{% endfor %}
+</nav>
+{% endif %}

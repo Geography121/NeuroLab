@@ -1,0 +1,31 @@
+<section aria-label="关联实验">
+  <form id="question-experiment" method="post" action="{% url 'lab_control' %}">
+    {% csrf_token %}
+    <input type="hidden" name="question" value="{{ question.pk }}">
+    <input type="hidden" name="action" value="start">
+    {% if source.kind == 'grid' or source.kind == 'scope' or source.kind == 'window' %}
+    {% if source.kind == 'grid' and source.reference %}
+    <button class="question-action" id="source-experiment" name="preset" value="source">预览当前格 · {{ source.pa }} pA · {{ source.ms }} ms →</button>
+    <button class="question-action" id="reference-experiment" name="preset" value="reference">预览参考格 · {{ source.reference.pa }} pA · {{ source.reference.ms }} ms →</button>
+    {% else %}
+    <button class="question-action" id="source-experiment" name="preset" value="source">按提问参数预览 →</button>
+    {% endif %}
+    {% if not source.reference and source.kind == 'grid' or source.kind == 'window' %}
+    <button class="question-action" id="alternate-experiment" name="preset" value="alternate">保持电流，改看 {% if source.duration_ms == 1000 or source.ms == 1000 %}20{% else %}1000{% endif %} ms</button>
+    {% endif %}
+    {% endif %}
+    <button id="default-experiment" class="question-action">{% if source.kind == 'grid' or source.kind == 'scope' or source.kind == 'window' %}用默认参数打开实验{% else %}从此问题打开标准实验{% endif %}</button>
+  </form>
+  <p class="hint">隔离试运行。保存后请在结果页确认归属。子问题的实验可沿问题树查看。</p>
+  {% if linked_pair|length == 2 %}
+  <a id="linked-compare" href="{% url 'compare' %}?a={{ linked_pair.0 }}&amp;b={{ linked_pair.1 }}">对比本问题最近关联的两次可读运行 →</a>
+  {% endif %}
+  {% for row in linked_experiments %}
+    <p style="overflow-wrap:anywhere">
+      {% if row.summary %}{{ row.summary.current_na|floatformat:3 }} nA · {{ row.summary.duration_ms|floatformat:"-2" }} ms · {{ row.summary.spike_count }} 次放电{% else %}{{ row.link.get_kind_display }}{% endif %} ·
+      {% if row.href %}<a href="{{ row.href }}">{{ row.link.record_id }}</a>
+      {% else %}{{ row.link.record_id }} · 原件缺失或异常，已保留关联{% endif %}
+    </p>
+    {% include "research/grid_evidence.html" %}
+  {% endfor %}
+</section>

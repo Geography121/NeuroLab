@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% load static reading %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'core/library.css' %}">{% endblock %}
+
+{% block title %}{% if item %}{{ item.title }}｜文献｜NeuroLab{% else %}文献缓存不可用｜NeuroLab{% endif %}{% endblock %}
+
+{% block content %}
+<div class="library reader">
+<section class="panel">
+  <p class="crumb"><a href="{% url 'papers_list' %}{{ list_suffix }}{% if item %}#paper-{{ item.item_key }}{% endif %}">← 返回文献列表</a></p>
+
+  {% if cache_notice %}
+  <div class="notice {% if probe.ok %}notice-info{% else %}notice-warning{% endif %}">
+    <p>{{ cache_notice }}</p>
+  </div>
+  {% endif %}
+
+  {% if item %}
+  <h1>{{ item.title }}</h1>
+  {% with guide=item.doi|paper_guide %}
+  {% if guide %}
+  <section class="reading-guide">
+    {% if guide == 'hh' %}
+    <h2>读图入门 · 一次动作电位怎样形成？</h2>
+    <p>Hodgkin 和 Huxley 用鱿鱼巨轴突的实验数据建立模型。先看膜电位曲线的上升段和下降段，再对照离子电流。钠离子快速内流使电位升高，随后钠内流减弱，钾外流帮助电位回落。</p>
+    <p><strong>证据边界</strong>　注意区分实验记录与方程计算的曲线。模型能解释这类轴突的放电过程，其他神经元的通道组成和参数可能不同。</p>
+    <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1392413/" target="_blank" rel="noopener noreferrer">到 PMC 阅读原文 ↗</a>
+    {% else %}
+    <h2>读图入门 · 神经元有哪些放电节奏？</h2>
+    <p>Izhikevich 用两个变量描述膜电位和放电后的恢复过程。先看图 2 的小曲线，在相同的持续输入下，对比规则放电（RS）和起初成串放电（IB）。从左到右看相邻尖峰的间隔怎样变化。</p>
+    <p><strong>证据边界</strong>　这些曲线来自模型计算。多组参数可以产生不同节奏，仅凭放电形状无法确定真实细胞用了哪些离子通道。</p>
+    <a href="https://www.izhikevich.org/publications/spikes.pdf#page=2" target="_blank" rel="noopener noreferrer">查看作者提供的原文图 2（PDF）↗</a>
+    {% endif %}
+    <p>站内的 LIF 模拟可以观察输入变化怎样影响放电次数，模型更简单，不能直接复现本文的方程。</p>
+    <nav class="reading-links" aria-label="相关学习入口">
+      <a href="{% url 'home' %}#signal">动作电位课程</a>
+      <a href="{% url 'lif_grid' %}">比较 LIF 模拟</a>
+      <a href="{% url 'home' %}#map">学习地图</a>
+    </nav>
+  </section>
+  {% endif %}
+  {% endwith %}
+  {% if research_enabled and paper_origin %}<p><a id="ask-paper" href="{% url 'research:ask' %}?kind=paper&amp;key={{ item.item_key|urlencode }}&amp;origin={{ paper_origin }}">从这篇文献提问 →</a></p>{% endif %}
+  <p class="lead">可通过 DOI 或条目网页核对出版信息。PDF、附件与批注保存在 Zotero。</p>
+
+  <table class="meta-table">
+    <tbody>
+      <tr><th>类型</th><td>{{ item.type_label }}</td></tr>
+      <tr><th>作者</th><td>{{ item.creators|default:"未记录" }}</td></tr>
+      <tr><th>年份</th><td>{% if item.year %}{{ item.year }}{% else %}未记录{% endif %}</td></tr>
+      <tr>
+        <th>DOI</th>
+        <td>
+          {% if item.doi and item.doi_url %}
+          <a href="{{ item.doi_url }}" target="_blank" rel="noopener noreferrer">{{ item.doi }}</a>
+          {% else %}{{ item.doi|default:"未记录" }}{% endif %}
+        </td>
+      </tr>
+      <tr>
+        <th>条目网页</th>
+        <td>
+          {% if item.safe_url %}
+          <a href="{{ item.safe_url }}" target="_blank" rel="noopener noreferrer">{{ item.safe_url }}</a>
+          {% else %}未记录{% endif %}
+        </td>
+      </tr>
+      <tr><th>Zotero 条目 key</th><td><code>{{ item.item_key }}</code></td></tr>
+      <tr><th>缓存同步时间</th><td>{{ item.synced_at|date:"Y-m-d H:i" }}</td></tr>
+    </tbody>
+  </table>
+
+  {% if zotero_deeplink_enabled %}
+  <p class="paper-actions" style="margin-top: 18px;">
+    <a class="button" href="zotero://select/library/items/{{ item.item_key }}">在 Zotero 中选择此条目</a>
+    <span class="hint">深链属于可选入口；若本机没有响应，请直接在 Zotero 中搜索标题。</span>
+  </p>
+  {% endif %}
+  {% else %}
+  <h1>文献缓存不可用</h1>
+  <p class="lead">当前 Zotero 连接无法确认这条文献属于哪个资料库，因此不显示旧缓存内容。</p>
+  <p class="hint">请确认 Zotero 已启动并启用 Local API，然后回到 <a href="{% url 'papers_list' %}{{ list_suffix }}">文献列表</a> 刷新缓存。</p>
+  {% endif %}
+</section>
+</div>
+{% endblock %}

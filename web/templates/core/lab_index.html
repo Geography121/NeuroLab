@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% load static %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'core/experiment-choices.css' %}">{% endblock %}
+
+{% block title %}实验记录｜NeuroLab{% endblock %}
+
+{% block content %}
+<nav class="experiment-nav" aria-label="实验导航">
+  <a href="{% url 'scope' %}">单神经元演示</a>
+  <a href="{% url 'lab_index' %}" aria-current="page">实验记录</a>
+</nav>
+<section class="panel experiment-intro">
+  <h1>实验记录</h1>
+  <p class="lead">查看本机保存的单神经元模拟结果。演示里切换电流不会新增记录。</p>
+  <div class="experiment-choices">
+  <section>
+  <span>01　/　参数实验</span>
+  <h2>标准 LIF 模型</h2>
+  <p>改变输入电流、膜时间常数或观察时长。先预览曲线，再选择要保存的运行。</p>
+  <form method="post" action="{% url 'lab_control' %}" class="trial-actions search-form">
+    {% csrf_token %}
+    {% if activity_topic %}<input type="hidden" name="question" value="{{ activity_topic.pk }}">{% endif %}
+    <button type="submit" name="action" value="start">打开标准实验</button>
+    {% if tool_status != '未启动' %}<button type="submit" name="action" value="stop">停止实验工具</button>{% endif %}
+    <span role="status">{{ tool_status }}</span>
+  </form>
+  <p class="hint">当前为隔离试运行。预览不写入记录，保存后可关联研究问题。</p>
+  </section>
+  <section id="personal" tabindex="-1">
+  <span>02　/　代码实验</span>
+  <h2>个人 Python 实验</h2>
+  <p>在浏览器里改一行 Python，看放电时刻如何变化。每次成功运行都保留源码和结果。</p>
+  <div class="studio-buttons">
+  {% if request.experiment_host %}
+  <a href="{{ request.experiment_host }}/lab/#personal">在原站管理个人编辑器 →</a>
+  {% else %}
+  <form method="post" action="{% url 'studio_control' %}">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="start">
+    <button id="studio-start" type="submit">打开个人编辑器</button>
+  </form>
+  {% if studio_running %}
+  <form method="post" action="{% url 'studio_control' %}">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="stop">
+    <button id="studio-stop" type="submit">停止个人编辑器</button>
+  </form>
+  {% endif %}
+  <span role="status">{% if studio_running %}个人编辑器运行中{% else %}个人编辑器未启动{% endif %}</span>
+  {% endif %}
+  </div>
+  <p class="hint">代码拥有本机用户权限。只运行可信代码，勿分享编辑器地址。个人版本独立保存。</p>
+  </section>
+  </div>
+  <section id="compare-runs" aria-labelledby="compare-title">
+    <h2 id="compare-title">对比两次实验</h2>
+    {% if compare_choices|length >= 2 %}
+      <p>从已保存的标准模型运行中选择两条，核对参数与放电差异。查看对比不会重新计算。</p>
+      <form method="get" action="{% url 'compare' %}">
+        {% for field in "ab" %}
+          <label>{{ field|upper }} · 运行记录
+            <select name="{{ field }}">
+              {% for key, run, label in compare_choices %}
+                <option value="{{ key }}"{% if field == "b" and forloop.counter == 2 %} selected{% endif %}>{{ label }} · {{ run.current_na|floatformat:3 }} nA · {{ run.duration_ms|floatformat:"-3" }} ms · {{ run.spike_count }} 次 · {{ run.created_at|date:"m-d H:i:s" }} · {{ run.run_id|slice:"-8:" }}</option>
+              {% endfor %}
+            </select>
+          </label>
+        {% endfor %}
+        <button type="submit">查看对比 →</button>
+      </form>
+    {% else %}
+      <p>保存两次标准实验后，可在这里并排比较。试试将电流固定为 0.400 nA，分别观察 20 ms 和 1000 ms。</p>
+      <a href="{% url 'scope' %}#window-study">先看观察窗示例 →</a>
+    {% endif %}
+  </section>
+  {% if research_enabled %}
+  <details class="experiment-help">
+    <summary>按编号补挂隔离实验</summary>
+    <form method="get" action="{% url 'links:confirm' %}" class="search-form">
+      <label>类型 <select name="kind"><option value="run">单次运行</option><option value="sweep">参数扫描</option></select></label>
+      <input type="text" name="record_id" maxlength="32" aria-label="实验编号" placeholder="粘贴完整实验编号" required>
+      <button type="submit">核对原件</button>
+    </form>
+  </details>
+  {% endif %}
+  {% for run in trial_runs %}
+    <p><a href="{% url 'trial_detail' run.run_id %}">试运行 · {{ run.run_id }}</a>
+    {% if run.ok %}　{{ run.current_na }} nA · {{ run.spike_count }} 次放电{% else %}　记录异常{% endif %}</p>
+  {% endfor %}
+  {% include 'core/personal_help.html' %}
+  <details id="run-help" class="experiment-help">
+    <summary>如何自己调参、运行并保存？</summary>
+    <p>计算工具在本机独立运行。即使没有启动，也可以查看已有记录和演示。</p>
+    <ol>
+      <li>点击「打开标准实验」，输入电流和观察时长。</li>
+      <li>先预览，再点击「运行并生成快照」。从历史快照中选择一次，核对参数后点击「保存本次运行」。</li>
+      <li>保存后根据编号查看原始结果。回到本页可停止工具。</li>
+    </ol>
+    <p class="hint">标准实验调用已有 LIF 模型。历史正式记录仍从 <code>{{ runs_root }}</code> 只读展示。</p>
+  </details>
+</section>
+
+<section class="panel">
+  <h2>已保存的运行</h2>
+  <p class="hint">
+    共 {{ run_total }} 条记录{% if broken_total %}，其中 {{ broken_total }} 条无法读取（在下方标出原因）{% endif %}。
+  </p>
+
+  {% if runs %}
+  <div class="run-table-wrap" role="region" aria-label="已保存的运行" tabindex="0">
+  <table class="meta-table run-table">
+    <thead>
+      <tr>
+        <th>运行时间</th>
+        <th>运行编号</th>
+        <th>输入电流</th>
+        <th>时长</th>
+        <th>放电次数</th>
+        <th>放电频率估计</th>
+        <th>记录</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for run in runs %}
+      <tr>
+        <td>
+          {% if run.created_at %}{{ run.created_at|date:"Y-m-d H:i:s" }}{% else %}<span class="muted">未知</span>{% endif %}
+        </td>
+        <td><code>{{ run.run_id }}</code></td>
+        {% if run.ok %}
+        <td>{{ run.current_na }} nA</td>
+        <td>{{ run.duration_ms }} ms</td>
+        <td>{{ run.spike_count }}</td>
+        <td>{{ run.mean_rate_display }}</td>
+        <td><a href="{% url 'lab_run_detail' run.run_id %}" aria-label="查看详情 {{ run.run_id }}">查看详情</a></td>
+        {% else %}
+        <td colspan="5">
+          <span class="notice-error-text">无法读取：{{ run.error }}</span>
+        </td>
+        {% endif %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p>还没有保存过运行记录。</p>
+    <p>可以先<a href="{% url 'scope' %}">体验单神经元演示</a>，或展开上方说明，保存第一条记录。</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% load static %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'core/library.css' %}">{% endblock %}
+
+{% block title %}{% if query %}搜索「{{ query }}」｜NeuroLab{% else %}知识笔记｜NeuroLab{% endif %}{% endblock %}
+
+{% block content %}
+<div class="library">
+<section class="panel">
+  <p class="folio"><i></i>本地笔记 · 已索引 {{ indexed_total }} 篇</p>
+  <h1>知识笔记</h1>
+  <form class="search-form" action="{% url 'notes_list' %}" method="get" role="search" aria-label="笔记库">
+    <input type="search" name="q" value="{{ query }}" placeholder="搜索标题、主题或正文" aria-label="搜索笔记">
+    <button type="submit">搜索笔记</button>
+    {% if query %}<a href="{% url 'notes_list' %}">清除</a>{% endif %}
+  </form>
+  <details>
+  <summary>笔记来源{% if last_indexed %} · 索引更新于 {{ last_indexed|date:"Y-m-d H:i" }}{% endif %}</summary>
+  <p class="hint">
+    只读展示 <code>vault\notes</code> 中的 Markdown 文件。
+    新建或修改后，在 NeuroLab 文件夹运行 <code>.\.venv\Scripts\python.exe web\manage.py reindex_notes</code> 更新索引，
+    也可以在后台执行「重建笔记索引」。
+  </p>
+  </details>
+</section>
+
+<section class="panel">
+  {% if query %}
+  <p class="hint"><a href="{% url 'papers_list' %}?q={{ query|urlencode }}">用同一关键词查文献 →</a></p>
+  <p class="search-summary">
+    共找到 {{ result_total }} 篇与「{{ query }}」相关的笔记{% if truncated %}；只显示前 100 条，请使用更精确的关键词{% endif %}。
+  </p>
+  {% endif %}
+
+  {% if page_obj.object_list %}
+  <ul class="note-list">
+    {% for item in page_obj.object_list %}
+    <li class="note-item" id="note-{{ item.note.pk }}">
+      <h2><a href="{% url 'note_detail' item.note.pk %}{{ list_suffix }}">{{ item.note.title }}</a></h2>
+      <p class="note-meta">
+        <span>{{ item.note.get_kind_display }}</span>
+        <span>{{ item.note.get_provenance_display }}</span>
+        {% for topic in item.note.topics.all %}<span>主题：{{ topic.name }}</span>{% endfor %}
+        <span>修改于 {{ item.note.updated_at|date:"Y-m-d H:i" }}</span>
+        {% if item.matched == "body" %}<span>命中正文</span>{% endif %}
+      </p>
+      {% if item.snippet %}<p class="note-snippet">{{ item.snippet }}</p>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="empty-state">
+    {% if query %}
+    <p>没有找到包含「{{ query }}」的笔记。</p><a href="{% url 'home' %}#map">先在知识地图换一个相关概念 →</a>
+    <p>可以换用更短的关键词（例如「突触」），或先确认笔记已经建立索引。</p>
+    {% elif indexed_total %}
+    <p>索引里暂时没有可显示的笔记。</p>
+    {% else %}
+    <p>还没有索引到任何笔记。</p>
+    <p>把 Markdown 文件放进 <code>{{ notes_dir }}</code>，然后运行
+      <code>.\.venv\Scripts\python.exe web\manage.py reindex_notes</code>。</p>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% if page_obj.has_other_pages %}
+  <nav class="pagination" aria-label="分页">
+    {% if page_obj.has_previous %}
+    <a href="?{% if query %}q={{ query|urlencode }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">上一页</a>
+    {% endif %}
+    <span>第 {{ page_obj.number }} / {{ page_obj.paginator.num_pages }} 页</span>
+    {% if page_obj.has_next %}
+    <a href="?{% if query %}q={{ query|urlencode }}&amp;{% endif %}page={{ page_obj.next_page_number }}">下一页</a>
+    {% endif %}
+  </nav>
+  {% endif %}
+</section>
+</div>
+{% endblock %}

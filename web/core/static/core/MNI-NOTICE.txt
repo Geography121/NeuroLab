@@ -1,0 +1,13 @@
+MNI ICBM152 nonlinear symmetric 2009a, T1，Nilearn 转换版本。
+原始说明 https://nist.mni.mcgill.ca/icbm-152-nonlinear-atlases-2009/
+下载来源 https://github.com/nilearn/nilearn/blob/main/nilearn/datasets/data/mni_icbm152_t1_tal_nlin_sym_09a_converted.nii.gz
+Git blob 2a712f1211d6c66e9690dcb06202bc4d8e00b182
+SHA256 421a10e872fd6cadae7f61d358dffbcc1795a497d61ee76c5dda2503e1a1e9e6
+本地文件 mni09a.nii.gz 仅更名，内容未修改。
+Copyright (C) 1993–2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University. Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies. The authors and McGill University make no representations about the suitability of this software for any purpose. It is provided “as is” without express or implied warranty.
+
+教学标记仅用于该模板的正中矢状面观察，不属于 MNI 原始标注，也不能用于个体定位。解剖关系与功能参考：
+胼胝体 Neuroanatomy, Corpus Callosum https://www.ncbi.nlm.nih.gov/books/NBK448209/
+脑桥 Circuits within the Cerebellum https://www.ncbi.nlm.nih.gov/books/NBK10865/
+小脑 Neuroanatomy, Cerebellar Dysfunction https://www.ncbi.nlm.nih.gov/books/NBK545251/
+第四脑室 Neuroanatomy, Ventricular System https://www.ncbi.nlm.nih.gov/books/NBK532932/

@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}NeuroLab｜首页{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'core/portal.css' %}">
+<link rel="stylesheet" href="{% static 'core/phenomena.css' %}">
+<script type="module" src="{% static 'core/phenomena.js' %}"></script>
+<link rel="stylesheet" href="{% static 'core/first-observation.css' %}">
+<script defer src="{% static 'core/first-observation.js' %}"></script>
+{% if research_enabled %}<link rel="stylesheet" href="{% static 'core/journal.css' %}">{% endif %}
+<script defer src="{% static 'core/modules.js' %}"></script>
+
+<script defer src="{% static 'core/workbench.js' %}"></script>
+{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'core/bench.css' %}">
+<script type="module" src="{% static 'core/bench.js' %}"></script>
+{% include "core/compass.html" %}
+{% if research_enabled %}{% include "research/resume.html" %}{% endif %}
+<section id="bench" aria-label="研究工作台">
+  <header><h2 style="margin:0 auto 0 0">研究工作台</h2><a href="#recent-experiments">{% if lab_run_latest %}最近实验{% else %}实验室{% endif %} ↓</a>
+    {% if resume_node %}<a href="{% url 'research:detail' resume_node.pk %}">继续研究 ↗</a>{% endif %}
+    <a href="#explore-hearing">浏览示例 ↓</a></header>
+  <p>先看横轴和纵轴，再决定怎样处理。想比较变化幅度，选「减去首值」让两条曲线从零出发。想找原始峰值或发生时间，保留原始值，平滑可能改变峰高和位置。 <a href="#map">回到知识地图 ↑</a></p>
+  <div id="analysis-space"></div>
+  {% for run in compare_recent %}<button hidden data-source="archive:{{ run.run_id }}">{{ run.run_id }}</button>{% endfor %}
+</section>
+<details id="examples"><summary>应用示例　·　从模型生成数据</summary>
+<div id="science-start"{% if research_enabled %} data-ask="{% url 'research:ask' %}"{% endif %}></div>
+{% include "core/first_observation.html" %}
+</details>
+<div class="desk-title">
+  <h2>研究资源</h2>
+</div>
+<nav class="modules" aria-label="工作空间">
+  <a href="{% url 'atlas' %}" class="anatomy" id="resume-atlas">
+    <span>01　 ATLAS</span>
+    <svg viewBox="0 0 240 134" data-fig="atlas" aria-hidden="true"></svg>
+    <b>脑图谱</b><small>浏览脑切面，定位解剖结构</small>
+    <em>MNI 152 · 群体平均磁共振模板</em>
+  </a>
+  <a href="{% url 'scope' %}" class="signal" id="resume-scope">
+    <span>02　 SIMULATION</span>
+    <svg viewBox="0 0 240 134" data-fig="wave" aria-hidden="true"></svg>
+    <b>模拟实验</b><small>比较电流与放电</small>
+    <em>LIF · 预计算模型演示</em>
+  </a>
+  <a href="{% url 'notes_list' %}" class="index">
+    <span>03　 NOTES</span>
+    <svg viewBox="0 0 240 134" data-fig="notes" aria-hidden="true"></svg>
+    <b>知识笔记</b><small>按关键词检索笔记和正文</small>
+    <em>本地笔记索引</em>
+  </a>
+  <a href="{% url 'papers_list' %}" class="references">
+    <span>04　 LIBRARY</span>
+    <svg viewBox="0 0 240 134" data-fig="papers" aria-hidden="true"></svg>
+    <b>文献库</b><small>{% if paper_total %}Zotero 缓存 · {{ paper_total }} 条{% else %}检索标题、作者或 DOI{% endif %}</small>
+    <em>文献元数据 · 只读</em>
+  </a>
+</nav>
+<p class="portal-caption">入口插图为导航示意。图谱切面来自影像模板，放电曲线来自模型模拟，均非个人实测数据。</p>
+<div class="desk-library">
+<aside class="logbook" id="recent-experiments">
+  <div class="section-head"><h2>{% if lab_run_latest %}最近实验{% else %}实验室{% endif %}</h2><a href="{% url 'lab_index' %}">实验记录{% if lab_run_total %} · {{ lab_run_total }}{% endif %} →</a></div>
+  <p><a id="personal-lab" href="{% url 'lab_index' %}#personal">个人 Python 实验　→</a>　修改代码，比较版本</p>
+  {% if compare_recent|length == 2 %}
+  <p><a id="compare-recent" href="{% url 'compare' %}?a=archive:{{ compare_recent.1.run_id }}&amp;b=archive:{{ compare_recent.0.run_id }}">对比最近两条历史运行 →</a></p>
+  {% endif %}
+  {% if lab_run_latest %}
+  <a class="recent" href="{% url 'lab_run_detail' lab_run_latest.run_id %}">
+    <span>单神经元　/　LIF{% if lab_run_latest.created_at %}　·　{{ lab_run_latest.created_at|date:"Y-m-d H:i" }}{% endif %}</span>
+    {% if lab_run_latest.error %}<strong>记录无法读取</strong>
+    {% else %}<strong>{{ lab_run_latest.spike_count }} 次放电　·　{{ lab_run_latest.mean_rate_display }}</strong>
+    <span>{{ lab_run_latest.current_na }} nA　/　{{ lab_run_latest.duration_ms }} ms　 ·　 查看详情 →</span>{% endif %}
+  </a>
+  {% else %}<p>在模拟实验里可以直接切换电流。演示不会保存为实验记录。</p>{% endif %}
+</aside>
+<div id="shelf">
+<nav aria-label="浏览个人资料">
+  <a href="#notes">最近笔记</a><a href="#course-summary">课程概览</a><a href="#topics">主题</a>
+</nav>
+<section class="panel" id="course-summary">
+  <h2>课程概览</h2>
+  <p><a href="{% url 'courses' %}">查看全部课程与章节 →</a></p>
+  {% if courses %}
+  <div class="card-grid">
+    {% for course in courses %}
+    <article class="card">
+      <div class="card-head">
+        <h3><a href="{{ course.url }}" target="_blank" rel="noopener noreferrer">{{ course.title }}</a></h3>
+        <span class="status-tag status-{{ course.status }}">{{ course.get_status_display }}</span>
+      </div>
+      {% if course.topic %}<p class="card-meta">主题：{{ course.topic.name }}</p>{% endif %}
+      {% if course.total_lessons %}
+      <p class="progress">章节进度：{{ course.done_lessons }}/{{ course.total_lessons }} 章</p>
+      {% else %}
+      <p class="progress">还没有录入章节</p>
+      {% endif %}
+      <p class="card-meta">更新于 {{ course.updated_at|date:"Y-m-d H:i" }}</p>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p>还没有录入课程。</p>
+    <p>可在右上角「管理资料」添加课程。</p>
+  </div>
+  {% endif %}
+</section>
+
+<section class="panel" id="topics">
+  <h2>主题</h2>
+  {% if topics %}
+  <ul class="topic-list">
+    {% for topic in topics %}
+    <li class="topic-chip">
+      <a class="topic-name" href="{% url 'notes_list' %}?q={{ topic.name|urlencode }}" aria-label="查找与{{ topic.name }}相关的笔记">{{ topic.name }} ↗</a>
+      <span class="topic-count">{{ topic.resource_total }} 项资源</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="empty-state">
+    <p>还没有录入主题。</p>
+    <p>可在右上角「管理资料」添加主题。</p>
+  </div>
+  {% endif %}
+</section>
+
+<section class="panel" id="notes">
+  <h2>最近笔记</h2>
+  {% if recent_notes %}
+  <ul class="note-list">
+    {% for note in recent_notes %}
+    <li class="note-item">
+      <h3><a href="{% url 'note_detail' note.pk %}?from=home">{{ note.title }}</a></h3>
+      <p class="note-meta">
+        <span>{{ note.get_kind_display }}</span>
+        <span>{{ note.get_provenance_display }}</span>
+        {% for topic in note.topics.all %}<span>主题：{{ topic.name }}</span>{% endfor %}
+        <span>修改于 {{ note.updated_at|date:"Y-m-d H:i" }}</span>
+      </p>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="empty-state">
+    <p>还没有索引到笔记。</p>
+    <p>在「知识笔记」的「笔记来源」中查看索引说明。</p>
+  </div>
+  {% endif %}
+</section>
+
+</div>
+</div>{% endblock %}

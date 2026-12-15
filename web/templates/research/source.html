@@ -1,0 +1,66 @@
+{% if source %}
+  <section class="source-record" aria-label="提问时的状态">
+    <p class="eyebrow">提问时的状态</p>
+    {% if source.kind == 'course' %}
+      {% include 'research/course_source.html' %}
+    {% elif source.kind == 'compare' %}
+      <a id="return-compare" href="{{ source_url }}">回到两次运行的对比 →</a>
+      {% for run in source.records %}
+        <p><strong>{% if forloop.first %}A{% else %}B{% endif %} · {% if run.archive %}历史记录{% else %}试运行{% endif %}</strong>　{{ run.current_na|floatformat:3 }} nA　{{ run.duration_ms|floatformat:"-3" }} ms　{{ run.count }} 次放电</p>
+        <code>{{ run.run_id }}</code>
+      {% endfor %}
+    {% elif source.kind == 'atlas' %}
+      {% include "research/atlas_source.html" %}
+    {% elif source.kind == 'grid' %}
+      {% if source.reference %}
+      <div id="grid-pair">
+        {% if source.scan %}
+          {% include "research/scan.html" %}
+          <p>下方可分别核对两组对角条件的实验原件。</p>
+        {% else %}
+          <a href="{{ source_url }}">回到双格对照 →</a>
+        {% endif %}
+        <div class="pair-cards">
+          {% include "research/grid_card.html" with label="当前格" point=source run=matches.current %}
+          {% include "research/grid_card.html" with label="参考格" point=source.reference run=matches.reference %}
+        </div>
+        <p>共同前 {{ source.common.ms }} ms，当前格 {{ source.common.current }} 次，参考格 {{ source.common.reference }} 次。</p>
+        {% if source.pa != source.reference.pa and source.ms != source.reference.ms %}<p>电流和时长都改变了，不能把差异归因于单一条件。</p>{% endif %}
+        {% if matches.current and matches.reference %}
+        <a id="grid-matched" href="{% url 'compare' %}?a={{ matches.current.link.record_id }}&amp;b={{ matches.reference.link.record_id }}">对比这两格对应的实验原件 →</a>
+        {% endif %}
+      </div>
+      {% else %}
+      <a href="{{ source_url }}">回到 LIF 放电网格中的这一格 →</a>
+      <p>输入 {{ source.pa }} pA　观察 {{ source.ms }} ms　放电 {{ source.count }} 次</p>
+      <p>持续输入时，{% if source.first == None %}不会放电{% else %}理论首次放电在 {{ source.first|floatformat:2 }} ms{% if source.first > source.ms %}（窗外）{% endif %}{% endif %}，稳态放电频率 {{ source.steady|floatformat:2 }} Hz。</p>
+      {% endif %}
+      <p>{{ source.version }} · {{ source.assumptions }}</p>
+      <p>提问时为模型演示，未生成实验记录。</p>
+    {% elif source.kind == 'window' %}
+      <a href="{{ source_url }}">首页观察 · LIF 模型 →</a>
+      <p>静息起点 −70 mV　恒流 0.400 nA　观察 {{ source.duration_ms }} ms　放电 {{ source.count }} 次</p>
+      <p>模型演示，未生成实验记录。</p>
+    {% elif source.kind == 'reading' or source.kind == 'note' or source.kind == 'paper' %}
+      <p>{% if source.kind == 'note' %}知识笔记{% elif source.kind == 'paper' %}文献库{% else %}LIF 专题{% endif %} · {{ source.title }}</p>
+      {% if source.doi %}<p>DOI　{{ source.doi }}</p>{% endif %}
+      {% if source_url %}<a href="{{ source_url }}">回到提问处 →</a>{% else %}<p>当前索引中找不到原条目。提问时的标题已保留。</p>{% endif %}
+    {% else %}
+    {% if source.kind == 'scope' %}
+      <a href="{{ source_url }}">预计算演示 · 单神经元示波器 →</a>
+    {% elif source.kind == 'run' %}
+      <a href="{{ source_url }}">正式运行 · {{ source.run_id }} →</a>
+    {% endif %}
+    <p>输入 {{ source.current_na|floatformat:3 }} nA　观察窗 {{ source.duration_ms }} ms{% if source.dt_ms %}　步长 {{ source.dt_ms }} ms{% endif %}</p>
+    {% if source.kind == 'scope' %}
+      <p>取样时刻 {{ source.sample_ms|floatformat:1 }} ms{% if source.state.ref %}　对照 {{ source.state.ref }} pA{% endif %}</p>
+    {% elif source.parameters %}
+      <details><summary>模型参数</summary>
+        <p>膜时间常数 {{ source.parameters.tau_m_ms }} ms　膜电阻 {{ source.parameters.r_m_mohm }} MΩ</p>
+        <p>静息电位 {{ source.parameters.v_rest_mv }} mV　阈值 {{ source.parameters.v_threshold_mv }} mV</p>
+        <p>复位电位 {{ source.parameters.v_reset_mv }} mV　不应期 {{ source.parameters.t_refractory_ms }} ms</p>
+      </details>
+    {% endif %}
+    {% endif %}
+  </section>
+{% endif %}

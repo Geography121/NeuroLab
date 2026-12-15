@@ -1,0 +1,35 @@
+/* 笔记与文献共用阅读宽度、检索栏和条目定位。 */
+.library{max-width:960px;margin:12px auto 40px;overflow-wrap:anywhere}
+.library.reader{max-width:800px}
+.library .panel{padding:0;background:transparent;border:0}
+.library h1{margin:0 0 20px;font-size:clamp(26px,3vw,38px);line-height:1.35}
+.library .folio{margin:0 0 10px}
+.library .search-form{gap:10px;align-items:center;margin-bottom:18px}
+.library .search-form input{min-width:0;flex:1;background:white;border-radius:7px;font-size:16px;height:46px;padding:0 14px}
+.library .search-form button{border-radius:7px;padding:0 18px;height:46px;font-size:15px}
+.library .search-form button:hover{background:var(--accent)}
+.library summary{cursor:pointer;color:var(--muted);width:fit-content}
+.library .paper-actions{margin-bottom:6px}
+.library .paper-actions button{padding:4px 10px;border-radius:5px;border:1px solid var(--line);color:var(--accent);background:transparent}
+.library .paper-actions button:hover{background:var(--accent-soft)}
+.library :is(.note-list,.paper-list){gap:0;border-bottom:1px solid var(--line)}
+.library :is(.note-item,.paper-item){min-width:0;padding:20px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;scroll-margin-top:24px}
+.library li:target{border-top-color:var(--rust);background:#f5eee5;box-shadow:0 0 0 6px #f5eee5}
+.library h2{font-size:19px;line-height:1.55;margin:0}
+.library h2 a{color:var(--ink)}
+.library h2 a:hover,.library li:target h2 a{color:var(--rust)}
+.library :is(.paper-meta,.note-meta){font-size:14px;line-height:1.65}
+.library .note-body{padding:22px 0;background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;font:inherit;line-height:1.95}
+.library aside{border-top:2px solid var(--ink);padding-top:16px}
+.library .reading-links{display:flex;flex-wrap:wrap;gap:10px 22px;margin:16px 0}
+.library .reading-guide{border-top:1px solid var(--line);padding-top:18px;margin:22px 0;line-height:1.8}
+.library .note-body :is(h2,h3){margin:1.3em 0 .5em}
+.library .note-body pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.library .note-body li{margin-bottom:.4em}
+.library .meta-table th{width:26%;min-width:6em}
+.library .pagination a{padding:7px 12px;border:1px solid var(--line);border-radius:6px}
+@media(max-width:520px){
+  .library .search-form{flex-wrap:wrap;gap:6px}
+  .library .search-form button{padding:0 10px}
+  .library .search-form input{flex-basis:60%;padding:0 7px;font-size:14px}
+}

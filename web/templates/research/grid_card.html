@@ -1,0 +1,10 @@
+<div>
+  <strong>{{ label }} · {{ point.pa }} pA · {{ point.ms }} ms</strong>
+  <p>模型放电 {{ point.count }} 次</p>
+  <p>{% if point.first == None %}持续输入也不会放电{% else %}首次 {{ point.first|floatformat:2 }} ms{% if point.first > point.ms %}（窗外）{% endif %}{% endif %}</p>
+  {% if question %}
+    {% if run %}
+      <a href="{{ run.href }}">试运行 {{ run.summary.spike_count }} 次 · {% if run.summary.spike_count == point.count %}计数一致{% else %}计数不同{% endif %}</a>
+    {% else %}尚无匹配的可读运行{% endif %}
+  {% endif %}
+</div>

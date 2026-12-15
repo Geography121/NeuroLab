@@ -1,0 +1,13 @@
+{% load grid_evidence %}
+{% grid_evidence question.source row as evidence %}
+{% if evidence %}
+<section class="grid-evidence" aria-label="放电次数核对">
+  <h4>放电次数核对{% if question.source.reference %} · {% if evidence.slot == 'reference' %}参考格{% else %}当前格{% endif %}{% endif %}</h4>
+  <div>
+    <span>提问时的模型 <strong>{{ evidence.count }} 次</strong></span>
+    <span>关联试运行 <strong>{{ row.summary.spike_count }} 次</strong></span>
+  </div>
+  <p>{% if evidence.changes %}与提问条件及标准模型相比，{{ evidence.changes|join:"，" }}。{% else %}电流和观察时长与提问时相同，六项模型参数与标准值相同。{% endif %}</p>
+  <a href="{{ row.href }}">查看试运行原始记录</a>
+</section>
+{% endif %}
